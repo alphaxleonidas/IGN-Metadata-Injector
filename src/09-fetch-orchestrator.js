@@ -26,8 +26,6 @@
         }
         fetchNext(0);
     }
-    // Resolves a store title to an ign.com game page purely via the search API
-    // (NS.searchAndResolveTitle, in 07-ign-api.js) - no local slug-guessing.
     function resolveGameByTitle(title, callback) {
         NS.searchAndResolveTitle(title, result => callback(result));
     }
@@ -98,12 +96,6 @@
         else if (overrideUrl) NS.fetchHltbOverride(overrideUrl, r => finishRender(r.hltbData, r.hltbUrl));
         else finishRender(p.hltbData, p.hltbUrl);
     }
-    // Generic IGN site-search link, used only as the "couldn't find it" fallback
-    // link so an empty-state badge still points somewhere useful. Deliberately
-    // NOT pre-encoded here: every url that reaches the badge renderer
-    // (05-badge-render.js) gets exactly one encodeURI() applied when it's
-    // written into an href - pre-encoding here too would double-encode (e.g.
-    // a space becomes %20, then that %25 20 on the second pass).
     function ignSearchFallbackUrl(title) {
         return `https://www.ign.com/search?q=${title.trim()}`;
     }
@@ -128,11 +120,6 @@
                 finalFallback();
             });
         }
-        // A per-title override wins outright when present and reachable - it's
-        // an intentional pin, not a guess, so it's tried before search. The
-        // user's own runtime override (set in the settings panel) takes
-        // priority over the built-in IGN_URL_OVERRIDES default for the same
-        // title, in case they ever want to pin something different.
         const pinnedIgnUrl = (userOverride && userOverride.ignUrl) || NS.IGN_URL_OVERRIDES[gameTitle.toLowerCase().trim()];
         if (pinnedIgnUrl) {
             NS.resolveFirstWorkingUrl([pinnedIgnUrl], result => {

@@ -26,6 +26,17 @@
                     </span>
                 </label>
                 <label class="toggle_row">
+                    <span>Highlight "Strong Sexual Content" in ESRB description</span>
+                    <span class="switch">
+                        <input type="checkbox" id="highlight_sexual_content">
+                        <span class="switch_slider"></span>
+                    </span>
+                </label>
+                <label class="toggle_row">
+                    <span class="font_label">Text font</span>
+                    <select id="font_family" class="select font_select"></select>
+                </label>
+                <label class="toggle_row">
                     <span>Use the same settings for Steam and Epic</span>
                     <span class="switch">
                         <input type="checkbox" id="placement_shared">
@@ -40,7 +51,7 @@
             </section>
 
             <section class="card">
-                <div class="order_list_header"><span class="separate_col_label">Separate Entry</span><h2>Section Order (drag to reorder)</h2><span class="visible_col_label">Visible</span></div>
+                <div class="order_list_header"><span class="separate_col_label">Separate Entry</span><h2>Section Order (drag to reorder)</h2><span class="size_col_label">Size</span><span class="visible_col_label">Visible</span></div>
                 <ul id="order_list"></ul>
                 <div id="order_combine_hint"></div>
                 <label class="toggle_row" style="margin-top:4px;">

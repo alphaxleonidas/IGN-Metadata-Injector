@@ -1,22 +1,8 @@
-// IGN Metadata Injector — extension options page
-// Used only when the settings page opens as a dedicated extension tab (via
-// manifest.*.json's "options_ui"). Loads 00-namespace.js + 01-config-store.js
-// first (see 11-options.html) and talks to window.IGN_METADATA_INJECTOR (NS)
-// exactly like the content script's 06-settings-panel.js does, instead of
-// hand-duplicating CONFIG_KEYS/defaults/option lists here.
 (function () {
     "use strict";
     const NS = window.IGN_METADATA_INJECTOR;
 
-    // Which platform's settings are currently being edited when NOT using
-    // shared settings. Persists only for this page's lifetime (not saved) -
-    // reopening the options page always starts back on the first enabled
-    // platform.
     let pagerPlatform = null;
-    // Live, unsaved edits per platform - kept only in memory for this page's lifetime (never
-    // written to storage), so switching platforms via the pager doesn't lose whatever you were
-    // mid-editing on the platform you're leaving. Only Save actually persists anything; this cache
-    // is cleared after a successful Save so the next editing session starts fresh.
     let platformDrafts = {};
 
     function currentEnabledMap(enableList) {
@@ -41,6 +27,9 @@
         const sharedLocationNotes = document.getElementById("shared_location_notes");
         const combineAllToggle = document.getElementById("combine_all");
         const hltbSearchFallbackToggle = document.getElementById("hltb_search_fallback");
+        const highlightSexualContentToggle = document.getElementById("highlight_sexual_content");
+        const fontSelect = document.getElementById("font_family");
+        fontSelect.innerHTML = NS.FONT_OPTIONS.map(opt => `<option value="${opt.value}"${opt.stack === "inherit" ? "" : ` style="font-family:${opt.stack}"`}>${NS.escapeHtml(opt.label)}</option>`).join("");
         const overrideList = document.getElementById("override_list");
         const overrideEmpty = document.getElementById("override_empty");
         const saveBtn = document.getElementById("save");
@@ -50,9 +39,6 @@
             return NS.PLATFORMS.filter(p => currentEnabledMap(enableList)[p]);
         }
 
-        // The single platform whose settings are actually shown/edited right
-        // now: the only enabled one, the shared "virtual" platform, or
-        // whichever the pager currently points at.
         function effectivePlatform() {
             const enabled = enabledPlatforms();
             if (enabled.length === 0) return NS.PLATFORMS[0];
@@ -64,6 +50,25 @@
         function isKeySeparate(key) { return NS.getSectionLocationFor(key, effectivePlatform()) !== "inline"; }
         function isKeyVisible(key) { return (NS.SECTION_CONFIG_KEYS[key] || []).some(ck => NS.getConfigFor(ck, effectivePlatform())); }
 
+        function sizeControlHtml(key, platform) {
+            const value = NS.getSectionSizeFor(key, platform);
+            const limits = NS.SECTION_SIZE_LIMITS;
+            return `<span class="size_control" title="Size of this section (${limits.min}-${limits.max}%)"><input type="range" class="size_range" min="${limits.sliderMin}" max="${limits.sliderMax}" step="${limits.step}" value="${value}"><input type="number" class="size_input" id="sel_${key}Size${platform}" data-key="${key}" min="${limits.min}" max="${limits.max}" step="1" value="${value}"><span class="size_unit">%</span></span>`;
+        }
+
+        function wireSizeControls(listEl) {
+            listEl.querySelectorAll(".size_control").forEach(control => {
+                const range = control.querySelector(".size_range");
+                const input = control.querySelector(".size_input");
+                const item = control.closest(".order_item");
+                range.addEventListener("input", () => { input.value = range.value; });
+                input.addEventListener("input", () => { const n = parseFloat(input.value); if (isFinite(n)) range.value = NS.clampSectionSize(n); });
+                input.addEventListener("change", () => { input.value = NS.clampSectionSize(input.value); range.value = input.value; });
+                control.addEventListener("mouseenter", () => { if (item) item.draggable = false; });
+                control.addEventListener("mouseleave", () => { if (item) item.draggable = true; });
+            });
+        }
+
         function renderOrderList() {
             const platform = effectivePlatform();
             orderList.innerHTML = NS.getSectionOrderFor(platform).map(key => `
@@ -73,12 +78,14 @@
                     </label>
                     <span class="order_handle">⠿</span>
                     <span>${NS.escapeHtml(NS.SECTION_LABELS[key] || key)}</span>
+                    ${sizeControlHtml(key, platform)}
                     <label class="switch">
                         <input type="checkbox" class="visible_checkbox" data-key="${key}" ${isKeyVisible(key) ? "checked" : ""}>
                         <span class="switch_slider"></span>
                     </label>
                 </li>`).join("");
             wireDragReorder(orderList);
+            wireSizeControls(orderList);
         }
 
         function wireDragReorder(listEl) {
@@ -107,9 +114,6 @@
                 </label>`).join("");
         }
 
-        // Renders a single <select> for the current effective platform into `container`
-        // (id `sel_${idPrefix}${platform}`). `dataKey`, when given, is stamped onto the
-        // select so syncSharedLocationNotes() can read it back.
         function renderPlatformSelect(container, idPrefix, options, getCurrent, dataKey) {
             const platform = effectivePlatform();
             const current = getCurrent(platform);
@@ -143,10 +147,6 @@
             renderOverrides(key => { NS.removeUserOverride(key); refreshOverrides(); });
         }
 
-        // A Location shared by 2+ currently-separate sections gets combined into one
-        // standalone element instead of independent ones (see placeSections() in
-        // 05-badge-render.js). Reads live (unsaved) select values + live Section Order
-        // to show an informational note rather than a second reorder control.
         function computeSharedLocationGroups() {
             const byLoc = {};
             keyLocationsWrap.querySelectorAll("select[data-key]").forEach(sel => {
@@ -155,13 +155,6 @@
             return Object.keys(byLoc).filter(loc => loc !== "inline" && byLoc[loc].length > 1).map(loc => ({ loc, keys: byLoc[loc] }));
         }
 
-        // Rebuilds the "shared location" info from the live (unsaved) checkbox/select state plus
-        // the live (unsaved) Section Order — called whenever any of those change. Two pieces,
-        // placed near what each is actually about: a "drag to reorder" hint right under the
-        // Section Order list itself, and the "Overlapping Locations:" heading + one line per
-        // Location that currently has 2+ sections sharing it, down by the individual Location
-        // selects. Neither is relevant while Combine All is on (it overrides all of this with one
-        // single location), so both are cleared in that case rather than showing stale info.
         function syncSharedLocationNotes() {
             if (combineAllToggle.checked) { orderCombineHint.innerHTML = ""; sharedLocationNotes.innerHTML = ""; return; }
             const order = Array.from(orderList.querySelectorAll(".order_item")).map(li => li.dataset.key);
@@ -176,9 +169,6 @@
             sharedLocationNotes.innerHTML = `<p class="sub" style="margin-top:10px;margin-bottom:0;"><strong>Overlapping Locations:</strong><br><br>${lines.join("<br>")}</p>`;
         }
 
-        // Rebuilds key_locations_wrap from scratch: one titled block per section
-        // currently checked "Separate Entry" for the effective platform, each with a
-        // single Location <select>.
         function renderKeyLocationBlocks() {
             const checkedKeys = Array.from(orderList.querySelectorAll(".separate_checkbox:checked")).map(cb => cb.dataset.key);
             keyLocationsWrap.innerHTML = checkedKeys.map(key => `
@@ -209,9 +199,6 @@
             syncCombineAllUi();
         }
 
-        // Captures the live (possibly unsaved) DOM state for `platform` into platformDrafts, called
-        // right before any transition that would re-render for a different platform - so whatever
-        // was being edited isn't lost.
         function captureDraft(platform) {
             const mapChecked = sel => Array.from(orderList.querySelectorAll(sel)).reduce((m, el) => { m[el.dataset.key] = el.checked; return m; }, {});
             const mapValues = sel => Array.from(document.querySelectorAll(sel)).reduce((m, el) => { m[el.id] = el.value; return m; }, {});
@@ -222,36 +209,31 @@
                 separate: mapChecked(".separate_checkbox"),
                 combineAll: combineAllToggle.checked,
                 hltbSearchFallback: hltbSearchFallbackToggle.checked,
+                highlightSexualContent: highlightSexualContentToggle.checked,
                 locationSelects: mapValues("[data-key-location-block] select"),
+                sizeInputs: mapValues(".size_input"),
+                fontFamily: fontSelect.value,
                 positionSelect: posSel ? posSel.value : null
             };
         }
-        // Re-applies a previously captured draft for `platform` on top of the just-rendered (fresh
-        // from storage) DOM, if one exists. No-op the first time a platform is ever shown.
         function applyDraft(platform) {
             const draft = platformDrafts[platform];
             if (!draft) return;
             draft.order.forEach(key => { const li = orderList.querySelector(`.order_item[data-key="${key}"]`); if (li) orderList.appendChild(li); });
             Object.keys(draft.visible).forEach(key => { const cb = orderList.querySelector(`.visible_checkbox[data-key="${key}"]`); if (cb) cb.checked = draft.visible[key]; });
-            // Separate Entry checkboxes drive block creation/removal via their own change listener,
-            // so only dispatch when the freshly-rendered (storage) value actually differs from the
-            // draft - this both avoids redundant work and lets the listener build each block with
-            // the right select before location values are restored onto it below.
             Object.keys(draft.separate).forEach(key => {
                 const cb = orderList.querySelector(`.separate_checkbox[data-key="${key}"]`);
                 if (cb && cb.checked !== draft.separate[key]) { cb.checked = draft.separate[key]; cb.dispatchEvent(new Event("change", { bubbles: true })); }
             });
             if (draft.combineAll !== combineAllToggle.checked) { combineAllToggle.checked = draft.combineAll; combineAllToggle.dispatchEvent(new Event("change", { bubbles: true })); }
             hltbSearchFallbackToggle.checked = draft.hltbSearchFallback;
+            highlightSexualContentToggle.checked = draft.highlightSexualContent;
             Object.keys(draft.locationSelects).forEach(id => { const sel = document.getElementById(id); if (sel) sel.value = draft.locationSelects[id]; });
+            Object.keys(draft.sizeInputs || {}).forEach(id => { const el = document.getElementById(id); if (el) { el.value = draft.sizeInputs[id]; el.dispatchEvent(new Event("input", { bubbles: true })); } });
+            if (draft.fontFamily != null) fontSelect.value = draft.fontFamily;
             const posSel = document.getElementById("sel_badgePosition" + platform);
             if (posSel && draft.positionSelect != null) posSel.value = draft.positionSelect;
         }
-        // Tracks whichever platform renderForCurrentPlatform() last actually rendered, so a
-        // transition handler can capture that platform's live state before switching away from it -
-        // reading effectivePlatform() again inside the handler wouldn't work for the shared-toggle
-        // case, since by the time its "change" event fires, the checkbox's new value already
-        // changes what effectivePlatform() resolves to.
         let lastRenderedPlatform = null;
 
         function syncPagerUi() {
@@ -262,16 +244,13 @@
             if (showPager) pagerLabel.textContent = effectivePlatform() + " Settings";
         }
 
-        // Full re-render of everything that depends on which platform is currently
-        // being edited (effectivePlatform()) - called on initial load, and whenever
-        // the shared toggle, enable toggles, or pager arrows change which platform
-        // that is. Nothing here touches document.body/#app itself, only the innerHTML
-        // of specific containers, so the page's scroll position is never disturbed.
         function renderForCurrentPlatform() {
             syncPagerUi();
             const platform = effectivePlatform();
             combineAllToggle.checked = NS.getCombineAllFor(platform);
             hltbSearchFallbackToggle.checked = NS.getConfigFor("showHltbSearchFallback", platform);
+            highlightSexualContentToggle.checked = NS.getConfigFor("highlightSexualContent", platform);
+            fontSelect.value = NS.getFontFor(platform);
             renderOrderList();
             renderPlacementSelects();
             applyDraft(platform);
@@ -305,9 +284,6 @@
         });
         orderList.addEventListener("dragend", syncSharedLocationNotes);
         combineAllToggle.addEventListener("change", syncCombineAllUi);
-        // Live (unsaved): (un)checking a section's "Separate Entry" box immediately shows/hides its
-        // Location select block, defaulting a freshly-checked section to DEFAULT_SEPARATE_LOCATION
-        // rather than storage (which would still read "inline" until Save).
         const DEFAULT_SEPARATE_LOCATION = "belowGameMedia";
         orderList.addEventListener("change", e => {
             if (!e.target.classList.contains("separate_checkbox")) return;
@@ -339,8 +315,6 @@
             refreshOverrides();
         });
 
-        // Writes one platform's full settings block to storage. `visibleMap`/`locationMap` are
-        // keyed by section key (e.g. "scores", "hltb"); `order` is that platform's Section Order.
         function writeSettingsForPlatform(p, s) {
             Object.keys(NS.SECTION_CONFIG_KEYS).forEach(sectionKey => {
                 if (!(sectionKey in s.visibleMap)) return;
@@ -349,12 +323,12 @@
             NS.setSectionOrderFor(p, s.order);
             NS.setCombineAllFor(p, s.combineAll);
             NS.setConfigFor("showHltbSearchFallback", p, s.hltbSearchFallback);
+            NS.setConfigFor("highlightSexualContent", p, s.highlightSexualContent);
+            if (s.fontFamily != null) NS.setFontFor(p, s.fontFamily);
             if (s.positionValue != null) NS.setBadgePositionFor(p, s.positionValue);
             s.order.forEach(key => {
-                // A key with no select present means its "Separate Entry" box is unchecked —
-                // explicitly write back "inline" so a previously-separate section reverts, rather
-                // than leaving its old (now-invisible) location value in storage.
                 NS.setSectionLocationFor(key, p, s.locationMap.hasOwnProperty(key) ? s.locationMap[key] : "inline");
+                if (s.sizeMap && s.sizeMap.hasOwnProperty(key)) NS.setSectionSizeFor(key, p, s.sizeMap[key]);
             });
         }
 
@@ -370,22 +344,18 @@
             const posSel = document.getElementById("sel_badgePosition" + platform);
             const locationMap = {};
             order.forEach(key => { const sel = document.getElementById("sel_" + key + "Location" + platform); locationMap[key] = sel ? sel.value : "inline"; });
+            const sizeMap = {};
+            order.forEach(key => { const el = document.getElementById("sel_" + key + "Size" + platform); if (el) sizeMap[key] = el.value; });
             const liveSettings = {
                 order, visibleMap, combineAll: combineAllToggle.checked, hltbSearchFallback: hltbSearchFallbackToggle.checked,
-                locationMap, positionValue: posSel ? posSel.value : null
+                highlightSexualContent: highlightSexualContentToggle.checked, fontFamily: fontSelect.value,
+                locationMap, sizeMap, positionValue: posSel ? posSel.value : null
             };
 
             if (shared) {
-                // Shared mode has no pager - both platforms always mirror this single live form.
                 NS.PLATFORMS.forEach(p => writeSettingsForPlatform(p, liveSettings));
             } else {
-                // The platform currently on screen: its LIVE (possibly just-edited) DOM state.
                 writeSettingsForPlatform(platform, liveSettings);
-                // Any OTHER platform edited via the pager earlier in this session lives only in
-                // platformDrafts (in-memory, never written to storage - see captureDraft/applyDraft
-                // above). Previously Save only persisted the platform currently on screen, so
-                // switching the pager and clicking Save silently dropped whatever was edited on the
-                // platform switched away from. Flush every such draft now too.
                 Object.keys(platformDrafts).forEach(otherPlatform => {
                     if (otherPlatform === platform) return;
                     const draft = platformDrafts[otherPlatform];
@@ -395,9 +365,14 @@
                         const id = "sel_" + key + "Location" + otherPlatform;
                         locMap[key] = draft.locationSelects.hasOwnProperty(id) ? draft.locationSelects[id] : "inline";
                     });
+                    const sizeMap = {};
+                    draft.order.forEach(key => {
+                        const id = "sel_" + key + "Size" + otherPlatform;
+                        if (draft.sizeInputs && draft.sizeInputs.hasOwnProperty(id)) sizeMap[key] = draft.sizeInputs[id];
+                    });
                     writeSettingsForPlatform(otherPlatform, {
                         order: draft.order, visibleMap: draft.visible, combineAll: draft.combineAll,
-                        hltbSearchFallback: draft.hltbSearchFallback, locationMap: locMap, positionValue: draft.positionSelect
+                        hltbSearchFallback: draft.hltbSearchFallback, highlightSexualContent: draft.highlightSexualContent, fontFamily: draft.fontFamily, locationMap: locMap, sizeMap, positionValue: draft.positionSelect
                     });
                 });
             }

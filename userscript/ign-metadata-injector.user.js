@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         IGN Metadata Injector
 // @namespace    http://tampermonkey.net/
-// @version      1.0.10
+// @version      1.0.11
 // @description  Displays IGN review scores, user ratings, clickable HLTB with dynamic category data, Developer, and prominent ESRB rating with content descriptors.
 // @author       Leonidas
 // @icon         data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAABmJLR0QA/wD/AP+gvaeTAAAE8klEQVRoge2YW2wUZRTHf99ctnS70HKT0uXSRO5LTOQSQwmGEDEx0cgl0YAxmJgIEjUhPCgPwgM++GRMQIIJokEexIR4IZEXgyVYIJEmIK0FaUy5LBTKpS0tu+3OzPFhFnZmd5ZOgSed38vkO+c75/uf+c58M7sQEREREREREfH/RT3phKeYbybpT1oxc6RySACIRp8xmLubpiq9gObck1zvoQWMq5271EaeKw1Stm7Ljze6xnekzesLxNaWKkUDMBuoB4wyKS2gA2gT4bjSncZkbsKpp8Z31du6WiGIXhwgaCe7O88eHXYBNbWz6jX0C+XEjHHobrxFDhhfLkdIupeNRb+pMbKM33KUM637WtvFIGe5OzUkCaHGOz6vw8WQ2aZaMNN+MKyplEdV8ZACznXGug5V2YcvaLzsKP9OxYGXsoXxpwloM+BpK9yi++OQysGHfe54dw/8MgIyRfM0QaY7HH6l37xZWyZXYAvdYtqojF7xK7BwKDFdGrxTDQfvgBbgv6cgXnSHHWDVaNjTA+OcoVYA4I9Ke+CFsbT3FjuC1iSjV+wNIx7cAiY7/kTbE/B5FZwwYfMoyCnw1qABUxy4Ebh6IAvzmkooSXHVmPsisDp06gDSOgwoSIgrfkccPkk8TkYAVue1+SgpwBH54HFXWpuBNRnYFxd0YFO/W1QYjlTA+9XuNYw2XwGXWVQJLC+edFuDk6Z7DUOHAbvjsCqjmJNzH7TZIR/wrQk4GoNtwTu2/Crz416D7xTSjN55IsSKo3bE4WAlrM7Atj6/T1HobwH6Fbxxz22huMCinPsgv9cPfQqqpBATdIKkbDihQSq44JgY2WexaHqg2et1BN9p1aW5wttNd9xuuuMuT9REB/7RYVC54hsr4JoOzWZhTrPp2hor3DkDyo2py59A3rbZ2QMH7sCO3uB2ckRN8Gr07YDC/zY8WAm7PBt2xoAzCdiowYZ+11bjwGtZWDkaZlruHWnM7+FPI0pv4ZEYnDfg9SxU5wvYmoBeDU4bcOxWod289mUD9zWKT6OvAIG73m2dasEk2+39++f5GMe1e1l3D1ZkIR3yGUk6BfFQvm2C7ILyvQt8bZg25jaISBNFfDzSvZuvZmH73XAih0NOQbsO02w4FoMfRsDKLCwZLNjN/IOmlFqctFqO34/17YBuaWcs3baK7QtycF13r0PQjLDf0Wkyc7GOWqrvAHTSMzpnDtZrNotBvYmSed4gU4LbxttOeSxlVZz2GkoOgit6qgloGFKqn0GF2lhnt+wteumWIKCu6Km3FewCzGL/+hr3Dd4w6H4jFfH7JLt1iddQ+jEnsg+lhlWAEjYlnZavQs0FwW7dk9ZSMVF8Uezf2VNomwBt+wPy+enkmSpLt/8G6sIIQnE+abXOUe43WmgEtLSRakOYETLkqmHrM2r5s99rLDk38hO2DEPIgeGKB1DgCHw3jIiPisVDma/RSXbrPuCbMGl1pf0cXoQfUepQuJnq60l2y7dBnrInd8Ye2ADy/RCZf6vLnW0OJ6KUKbmWU0DjENMOZOzsu+WcZQuYTvtA0v5rjQhbKP2xBHBJs3krjNCHodmsAy4FuDIibEnarWun0z5QLj7U3yrXmFXvGPp6RDUIoqE4KhafTab19qMK93KZ1BhlyGZEPa9QDkqOa5b95UTOdTyJ/BERERERERER/1X+BYUavJQ/aiRZAAAAAElFTkSuQmCC
@@ -17,13 +17,6 @@
 // @connect      mollusk.apis.ign.com
 // @connect      howlongtobeat.com
 // ==/UserScript==
-
-// ---------------------------------------------------------------------------
-// THIS FILE IS GENERATED (and compacted via Terser — see build.js) from the
-// numbered module files in /src. Do not edit it directly: edit those and run
-// "node build.js" to regenerate it. The full, readable, commented source for
-// every module lives in /src and in extension-chrome/src, extension-firefox/src.
-// ---------------------------------------------------------------------------
 
 !function(NS){"use strict"
 ;if(NS.IS_STEAM=window.location.hostname.includes("steampowered.com"),
@@ -87,13 +80,13 @@ showPlatforms:"Show Platforms",showFeatures:"Show Features",
 showDescription:"Show Game Description",
 showHltb:"Show HowLongToBeat",
 showLeisure:"Show HLTB Leisure Times",
-showHltbSearchFallback:"Search HowLongToBeat Link When No Data Found"
+showHltbSearchFallback:"Search HowLongToBeat Link When No Data Found",highlightSexualContent:"Highlight 'Strong Sexual Content' in ESRB Description"
 },CONFIG_DEFAULTS={showIgnScore:!0,showUserRating:!0,
 showReviewGrading:!0,showReview:!0,showSteamReviews:!0,
 showAward:!0,showEsrb:!0,showDeveloper:!1,showPublisher:!1,
 showGenres:!0,showPlatforms:!0,showFeatures:!1,
 showDescription:!0,showHltb:!0,showLeisure:!0,
-showHltbSearchFallback:!0};function currentPlatform(){
+showHltbSearchFallback:!0,highlightSexualContent:!1};function currentPlatform(){
 return NS.IS_STEAM?"Steam":NS.IS_EPIC?"Epic":""}
 NS.CONFIG_KEYS=CONFIG_KEYS,NS.CONFIG_DEFAULTS=CONFIG_DEFAULTS,
 NS.PLATFORMS=["Steam","Epic"],
@@ -163,6 +156,33 @@ NS.getSectionLocation=key=>{const platform=currentPlatform()
 ;return NS.getCombineAllFor(platform)?NS.getBadgePositionFor(platform):NS.getSectionLocationFor(key,platform)
 },
 NS.setSectionLocation=(key,value)=>NS.setSectionLocationFor(key,currentPlatform(),value),
+NS.SECTION_SIZE_LIMITS={min:25,max:300,sliderMin:50,sliderMax:200,step:5,fallback:100},
+NS.clampSectionSize=value=>{
+const n=parseFloat(value)
+;return isFinite(n)?Math.min(NS.SECTION_SIZE_LIMITS.max,Math.max(NS.SECTION_SIZE_LIMITS.min,Math.round(n))):NS.SECTION_SIZE_LIMITS.fallback
+},
+NS.getSectionSizeFor=(key,platform)=>{
+const n=parseFloat(NS.storage.getSync(key+"Size"+platform,NS.SECTION_SIZE_LIMITS.fallback))
+;return NS.clampSectionSize(n>0&&n<=5?100*n:n)
+},
+NS.setSectionSizeFor=(key,platform,value)=>NS.storage.set(key+"Size"+platform,NS.clampSectionSize(value)),
+NS.getSectionSize=key=>NS.getSectionSizeFor(key,currentPlatform()),
+NS.FONT_OPTIONS=[{value:"default",label:"Default",stack:"-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"},
+{value:"page",label:"Match Page Font",stack:"inherit"},
+{value:"arial",label:"Arial",stack:"Arial, Helvetica, sans-serif"},
+{value:"verdana",label:"Verdana",stack:"Verdana, Geneva, sans-serif"},
+{value:"tahoma",label:"Tahoma",stack:"Tahoma, Geneva, sans-serif"},
+{value:"trebuchet",label:"Trebuchet MS",stack:"'Trebuchet MS', Helvetica, sans-serif"},
+{value:"segoe",label:"Segoe UI",stack:"'Segoe UI', Tahoma, sans-serif"},
+{value:"georgia",label:"Georgia",stack:"Georgia, 'Times New Roman', serif"},
+{value:"times",label:"Times New Roman",stack:"'Times New Roman', Times, serif"},
+{value:"mono",label:"Courier New",stack:"'Courier New', Courier, monospace"}],
+NS.getFontFor=platform=>{
+const stored=NS.storage.getSync("fontFamily"+platform,"default")
+;return NS.FONT_OPTIONS.some(opt=>opt.value===stored)?stored:"default"
+},
+NS.setFontFor=(platform,value)=>NS.storage.set("fontFamily"+platform,value),
+NS.getFontStack=()=>NS.FONT_OPTIONS.find(opt=>opt.value===NS.getFontFor(currentPlatform())).stack,
 NS.getUserOverrides=()=>NS.storage.getSync("userTitleOverrides",{}),
 NS.setUserOverrides=overridesObj=>NS.storage.set("userTitleOverrides",overridesObj),
 NS.setUserOverride=function(title,ignUrl,hltbUrl){
@@ -445,7 +465,12 @@ return/[Σσς]/.test(title)?title.replace(/[Σσς](\d)/g,"S$1").replace(/[Σσ
     };
 })(window.IGN_METADATA_INJECTOR = window.IGN_METADATA_INJECTOR || {})),function(NS){
 "use strict"
-;const BADGE_STYLE='margin: 10px auto; padding: 14px 16px; background: linear-gradient(135deg, rgba(20,20,20,0.95), rgba(35,35,35,0.95)); border-radius: 8px; border-left: 5px solid #ff3e3e; box-shadow: 0 4px 15px rgba(0,0,0,0.5); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; width: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; clear: both; color: #ffffff; grid-column: 1 / -1;',statBlock=(value,label,valueSize="18px",valueColor="#ffffff",labelSize="8px")=>`<div style="display:flex;flex-direction:column;align-items:center;flex:1;text-align:center;"><span style="font-size:${valueSize};font-weight:bold;color:${valueColor};line-height:1.1;">${NS.escapeHtml(value)}</span><span style="font-size:${labelSize};color:#a1b0bd;text-transform:uppercase;font-weight:bold;margin-top:3px;white-space:nowrap;">${NS.escapeHtml(label)}</span></div>`,divider=(height="32px")=>`<div style="border-left:1px solid rgba(255,255,255,0.15);height:${height};"></div>`,sectionRow=(extra="")=>`border-top:1px solid rgba(255,255,255,0.15);padding-top:10px;${extra}`,gearButtonHtml=(extraStyle="")=>`<button type="button" class="ign_open_settings_gear" title="IGN Metadata Injector settings" style="background:transparent;border:none;color:#8f98a0;cursor:pointer;font-size:14px;line-height:1;padding:2px 4px;flex-shrink:0;${extraStyle}">⚙</button>`
+;const BADGE_STYLE='margin: 10px auto; padding: 14px 16px; background: linear-gradient(135deg, rgba(20,20,20,0.95), rgba(35,35,35,0.95)); border-radius: 8px; border-left: 5px solid #ff3e3e; box-shadow: 0 4px 15px rgba(0,0,0,0.5); width: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; clear: both; color: #ffffff; grid-column: 1 / -1;',badgeStyle=()=>`${BADGE_STYLE} font-family: ${NS.getFontStack()};`,statBlock=(value,label,valueSize="18px",valueColor="#ffffff",labelSize="8px")=>`<div style="display:flex;flex-direction:column;align-items:center;flex:1;text-align:center;"><span style="font-size:${valueSize};font-weight:bold;color:${valueColor};line-height:1.1;">${NS.escapeHtml(value)}</span><span style="font-size:${labelSize};color:#a1b0bd;text-transform:uppercase;font-weight:bold;margin-top:3px;white-space:nowrap;">${NS.escapeHtml(label)}</span></div>`,divider=(height="32px")=>`<div style="border-left:1px solid rgba(255,255,255,0.15);height:${height};"></div>`,sectionRow=(extra="")=>`border-top:1px solid rgba(255,255,255,0.15);padding-top:10px;${extra}`,gearButtonHtml=(extraStyle="")=>`<button type="button" class="ign_open_settings_gear" title="IGN Metadata Injector settings" style="background:transparent;border:none;color:#8f98a0;cursor:pointer;font-size:14px;line-height:1;padding:2px 4px;flex-shrink:0;${extraStyle}">⚙</button>`,
+withSectionSize=(key,html)=>{
+if(!html)return html
+;const percent=NS.getSectionSize(key)
+;return 100!==percent?`<div style="zoom:${percent/100};">${html}</div>`:html
+}
 ;function buildTopRow(ignScore,userScore,ignUrl,displayName){
 const showIgn=NS.getConfig("showIgnScore"),showUser=NS.getConfig("showUserRating")
 ;if(!showIgn&&!showUser)return""
@@ -475,9 +500,14 @@ r.percent&&subParts.push(`<span style="font-size:13px;color:#c6d4df;font-weight:
 ;return`<div style="${sectionRow("display:flex;align-items:flex-start;justify-content:space-around;")}">${blocks}</div>`
 }function buildAwardRow(awardData){
 return NS.getConfig("showAward")&&awardData?`<a href="https://www.ign.com/icons" target="_blank" rel="noopener noreferrer" style="${sectionRow("display:flex;align-items:center;justify-content:space-between;font-size:11px;text-decoration:none;")}"><span style="color:#a1b0bd;font-weight:bold;">Leaderboard Rank:</span><span style="color:#f1c40f;font-weight:bold;font-size:12px;text-transform:uppercase;letter-spacing:0.3px;">#${NS.escapeHtml(awardData.rank)} (${NS.escapeHtml(awardData.label)}) ↗</span></a>`:""
-}function buildEsrbRow(esrbImgSrc,esrbAlt,esrbDescriptors){
+}function buildEsrbDescriptorHtml(descriptors){
+const parts=descriptors.split(/\s*[,;|\n]\s*|(?<=[a-z])(?=[A-Z])/).map(p=>p.trim()).filter(Boolean),highlightSexualContent=NS.getConfig("highlightSexualContent")
+;return parts.map((part,i)=>{
+let text=NS.escapeHtml(part)
+;return highlightSexualContent&&(text=text.replace(/(?:strong\s+)?sexual\s+content/gi,m=>`<span style="background:#ffd84d;color:#14181c;padding:1px 5px;border-radius:3px;">${m}</span>`)),
+i<parts.length-1&&(text+=","),`<span style="display:inline-block;margin-right:3px;">${text}</span>`}).join(" ")}function buildEsrbRow(esrbImgSrc,esrbAlt,esrbDescriptors){
 if(!NS.getConfig("showEsrb")||!esrbImgSrc&&!esrbDescriptors)return""
-;const img=esrbImgSrc?`<img src="${esrbImgSrc}" alt="${NS.escapeHtml(esrbAlt)}" title="${NS.escapeHtml(esrbAlt)}" style="height:56px;border-radius:4px;flex-shrink:0;box-shadow:0 2px 5px rgba(0,0,0,0.3);" />`:"",desc=esrbDescriptors?`<span style="color:#d0d0d0;font-size:10px;line-height:1.3;margin-top:2px;">${NS.escapeHtml(esrbDescriptors)}</span>`:"",displayAlt=NS.normalizeEsrbLabel(esrbAlt)
+;const img=esrbImgSrc?`<img src="${esrbImgSrc}" alt="${NS.escapeHtml(esrbAlt)}" title="${NS.escapeHtml(esrbAlt)}" style="height:56px;border-radius:4px;flex-shrink:0;box-shadow:0 2px 5px rgba(0,0,0,0.3);" />`:"",desc=esrbDescriptors?`<span style="color:#e4e9ee;font-size:11px;line-height:1.7;margin-top:4px;letter-spacing:0.2px;">${buildEsrbDescriptorHtml(esrbDescriptors)}</span>`:"",displayAlt=NS.normalizeEsrbLabel(esrbAlt)
 ;return`<div style="${sectionRow("display:flex;align-items:flex-start;gap:12px;")}">${img}<div style="display:flex;flex-direction:column;justify-content:flex-start;gap:2px;flex:1;"><span style="color:#ffffff;font-size:15px;font-weight:bold;line-height:1.2;">${NS.escapeHtml(displayAlt)}</span>${desc}</div>${gearButtonHtml("margin-left:auto;")}</div>`
 }function buildDevRow(developerName){
 return NS.getConfig("showDeveloper")&&developerName?`<div style="${sectionRow("display:flex;align-items:center;justify-content:space-between;font-size:11px;")}"><span style="color:#a1b0bd;font-weight:bold;">Developer:</span><span style="color:#c6d4df;font-weight:bold;font-size:12px;text-transform:uppercase;letter-spacing:0.3px;" title="${NS.escapeHtml(developerName)}">${NS.escapeHtml(developerName)}</span></div>`:""
@@ -513,7 +543,7 @@ function hltbSectionHtml(title,color,data,hltbUrl){
 const items=data.map(item=>statBlock(item.time,NS.relabelHltb(item.label),"16px",color,"10px")).join(divider("26px"))
 ;return`<div style="${sectionRow("display:flex;flex-direction:column;gap:8px;")}"><div style="display:flex;align-items:center;justify-content:space-between;"><a href="${hltbUrl}" target="_blank" rel="noopener noreferrer" style="font-size:10px;color:${color};text-transform:uppercase;font-weight:bold;text-decoration:none;">${title} ↗</a>${gearButtonHtml()}</div><div style="display:flex;align-items:center;justify-content:space-around;background:rgba(0,0,0,0.4);padding:8px 4px;border-radius:4px;">${items}</div></div>`
 }
-NS.buildLeisureRow=(leisureData,hltbUrl)=>NS.getConfig("showLeisure")&&leisureData&&0!==leisureData.length?hltbSectionHtml("HLTB Leisure Time","#9b59b6",leisureData,hltbUrl):""
+NS.buildLeisureRow=(leisureData,hltbUrl)=>NS.getConfig("showLeisure")&&leisureData&&0!==leisureData.length?withSectionSize("leisure",hltbSectionHtml("HLTB Leisure Time","#9b59b6",leisureData,hltbUrl)):""
 ;const resolveHltbUrl=(hltbUrl,displayName)=>hltbUrl||`https://howlongtobeat.com/?q=${encodeURIComponent(displayName)}`
 ;function insertAtTarget(node,targetObj){
 const{element:element,position:position,alignTo:alignTo}=targetObj
@@ -543,7 +573,7 @@ NS.renderStandalone=function(className,html,location){
 if(document.querySelector("."+className)?.remove(),
 !html)return
 ;const targetObj=NS.getTargetInsertionPoint(location)
-;targetObj&&insertAtTarget(makeCtn(className,BADGE_STYLE,html),targetObj)
+;targetObj&&insertAtTarget(makeCtn(className,badgeStyle(),html),targetObj)
 }
 ;const SIMPLE_SECTION_KEYS=["scores","reviewGrading","review","steamReviews","award","esrb","developer","publisher","genres","platforms","features","description","hltb"],groupClassName=loc=>"ign_group_standalone_"+loc.replace(/[^a-zA-Z0-9]/g,"")
 ;function clearAllGroupStandalones(){
@@ -552,7 +582,7 @@ document.querySelectorAll("[data-ign-group-standalone]").forEach(el=>el.remove()
 if(document.querySelector("."+groupClassName(loc))?.remove(),
 !html)return;const targetObj=NS.getTargetInsertionPoint(loc)
 ;if(!targetObj)return
-;const ctn=makeCtn(groupClassName(loc),BADGE_STYLE,html)
+;const ctn=makeCtn(groupClassName(loc),badgeStyle(),html)
 ;ctn.setAttribute("data-ign-group-standalone","1"),
 insertAtTarget(ctn,targetObj)}
 const orderedHtml=(order,items)=>{const htmlByKey={}
@@ -561,7 +591,7 @@ const orderedHtml=(order,items)=>{const htmlByKey={}
 };let pendingCombine=null;function placeSections(htmlByKey){
 const order=NS.getSectionOrder(),groups={},inlineHtmlByKey={}
 ;order.filter(key=>SIMPLE_SECTION_KEYS.includes(key)).forEach(key=>{
-const html=htmlByKey[key];if(!html)return
+const html=withSectionSize(key,htmlByKey[key]);if(!html)return
 ;const loc=NS.getSectionLocation(key)
 ;"inline"!==loc?(groups[loc]=groups[loc]||[]).push({key:key,
 html:html}):inlineHtmlByKey[key]=html})
@@ -602,7 +632,7 @@ description:buildDescriptionRow(extra.description),
 hltb:hltbHtml}),
 leisure:"inline"===leisureLoc&&NS.getConfig("showLeisure")?'<div class="ign_leisure_placeholder"></div>':""
 }),hasRealContent=!!mainHtml.replace(/<div class="ign_leisure_placeholder"><\/div>/g,"").trim()
-;return hasRealContent&&insertBadge(makeCtn("ign_rating_row",BADGE_STYLE,mainHtml)),
+;return hasRealContent&&insertBadge(makeCtn("ign_rating_row",badgeStyle(),mainHtml)),
 hasRealContent||"inline"!==NS.getSectionLocation("hltb")?resolvedHltbUrl:null
 },NS.renderMultiGameBadge=function(games,gameTitle){
 if(!NS.getTargetInsertionPoint())return""
@@ -624,7 +654,7 @@ description:p?buildDescriptionRow(p.description):"",
 hltb:hltbHtml}),
 leisure:p&&"inline"===leisureLoc&&NS.getConfig("showLeisure")?'<div class="ign_leisure_placeholder"></div>':""
 })
-;return insertBadge(makeCtn("ign_rating_row",BADGE_STYLE,mainHtml)),p?resolvedHltbUrl:""
+;return insertBadge(makeCtn("ign_rating_row",badgeStyle(),mainHtml)),p?resolvedHltbUrl:""
 },NS.fillLeisurePlaceholder=function(html){
 const placeholder=document.querySelector(".ign_leisure_placeholder")
 ;placeholder&&(placeholder.outerHTML=html||"")
@@ -642,7 +672,7 @@ const enabled=NS.getEnabledPlatforms()
 pagerPlatform)}function refreshBadgeNow(){
 NS.state.lastProcessedTitle="",document.querySelector(".ign_rating_row")?.remove(),
 NS.init()}NS.openSettingsPanel=function(){
-const prevOverlay=document.getElementById("ign_settings_overlay"),prevPanelEl=prevOverlay?prevOverlay.querySelector("#ign_settings_panel"):null,prevScrollTop=prevPanelEl?prevPanelEl.scrollTop:0,prevPlatform=prevOverlay?prevOverlay.dataset.ignPlatform:null
+const prevOverlay=document.getElementById("ign_settings_overlay"),prevPanelEl=prevOverlay?prevOverlay.querySelector("#ign_settings_body"):null,prevScrollTop=prevPanelEl?prevPanelEl.scrollTop:0,prevPlatform=prevOverlay?prevOverlay.dataset.ignPlatform:null
 ;prevPlatform&&(platformDrafts[prevPlatform]=function(overlay,list,platform){
 if(!overlay||!list)return null
 ;const mapChecked=sel=>Array.from(overlay.querySelectorAll(sel)).reduce((m,el)=>(m[el.dataset.key]=el.checked,
@@ -653,16 +683,24 @@ visible:mapChecked(".ign_visible_checkbox"),
 separate:mapChecked(".ign_separate_checkbox"),
 combineAll:overlay.querySelector("#ign_combine_all")?overlay.querySelector("#ign_combine_all").checked:null,
 hltbSearchFallback:overlay.querySelector("#ign_hltb_search_fallback")?overlay.querySelector("#ign_hltb_search_fallback").checked:null,
+highlightSexualContent:overlay.querySelector("#ign_highlight_sexual_content")?overlay.querySelector("#ign_highlight_sexual_content").checked:null,
 locationSelects:mapValues("[data-key-location-block] select"),
+sizeInputs:mapValues(".ign_size_input"),
+fontFamily:overlay.querySelector("#ign_font_family")?overlay.querySelector("#ign_font_family").value:null,
 positionSelects:mapValues('[id^="ign_badge_position_"]')}
 }(prevOverlay,prevOverlay.querySelector("#ign_order_list"),prevPlatform)),
 prevOverlay?.remove(),
 document.body.insertAdjacentHTML("beforeend",function(){
-const platform=getEffectivePlatform(),shared=NS.getSettingsShared(),enabledPlatforms=NS.getEnabledPlatforms(),showPager=!shared&&enabledPlatforms.length>1,enableRows=NS.PLATFORMS.map(p=>`<label class="ign_settings_toggle_row"><span>Enable on ${p}</span><span class="ign_switch"><input type="checkbox" data-site-enable="${p}" ${NS.getSiteEnabled(p)?"checked":""}><span class="ign_switch_slider"></span></span></label>`).join(""),isKeySeparate=key=>"inline"!==NS.getSectionLocationFor(key,platform),orderRows=NS.getSectionOrderFor(platform).map(key=>`<li class="ign_order_item" draggable="true" data-key="${key}"><label class="ign_separate_checkbox_wrap"><input type="checkbox" class="ign_separate_checkbox" data-key="${key}" ${isKeySeparate(key)?"checked":""}></label><span class="ign_order_handle">⠿</span><span style="flex:1;">${NS.escapeHtml(NS.SECTION_LABELS[key]||key)}</span><label class="ign_switch"><input type="checkbox" class="ign_visible_checkbox" data-key="${key}" ${(key=>(NS.SECTION_CONFIG_KEYS[key]||[]).some(ck=>NS.getConfigFor(ck,platform)))(key)?"checked":""}><span class="ign_switch_slider"></span></label></li>`).join(""),combineAllChecked=NS.getCombineAllFor(platform),userOverrides=NS.getUserOverrides(),overrideKeys=Object.keys(userOverrides),overrideRowsHtml=0===overrideKeys.length?"":overrideKeys.map(key=>{
+const platform=getEffectivePlatform(),shared=NS.getSettingsShared(),enabledPlatforms=NS.getEnabledPlatforms(),showPager=!shared&&enabledPlatforms.length>1,enableRows=NS.PLATFORMS.map(p=>`<label class="ign_settings_toggle_row"><span>Enable on ${p}</span><span class="ign_switch"><input type="checkbox" data-site-enable="${p}" ${NS.getSiteEnabled(p)?"checked":""}><span class="ign_switch_slider"></span></span></label>`).join(""),isKeySeparate=key=>"inline"!==NS.getSectionLocationFor(key,platform),fontOptionsHtml=NS.FONT_OPTIONS.map(opt=>`<option value="${opt.value}" ${opt.value===NS.getFontFor(platform)?"selected":""}${"inherit"===opt.stack?"":` style="font-family:${opt.stack}"`}>${NS.escapeHtml(opt.label)}</option>`).join(""),
+sizeControl=key=>{
+const value=NS.getSectionSizeFor(key,platform),limits=NS.SECTION_SIZE_LIMITS
+;return`<span class="ign_size_control" title="Size of this section (${limits.min}-${limits.max}%)"><input type="range" class="ign_size_range" min="${limits.sliderMin}" max="${limits.sliderMax}" step="${limits.step}" value="${value}"><input type="number" class="ign_size_input" id="ign_${key}_size_${platform}" data-key="${key}" min="${limits.min}" max="${limits.max}" step="1" value="${value}"><span class="ign_size_unit">%</span></span>`
+},
+orderRows=NS.getSectionOrderFor(platform).map(key=>`<li class="ign_order_item" draggable="true" data-key="${key}"><label class="ign_separate_checkbox_wrap"><input type="checkbox" class="ign_separate_checkbox" data-key="${key}" ${isKeySeparate(key)?"checked":""}></label><span class="ign_order_handle">⠿</span><span style="flex:1;">${NS.escapeHtml(NS.SECTION_LABELS[key]||key)}</span>${sizeControl(key)}<label class="ign_switch"><input type="checkbox" class="ign_visible_checkbox" data-key="${key}" ${(key=>(NS.SECTION_CONFIG_KEYS[key]||[]).some(ck=>NS.getConfigFor(ck,platform)))(key)?"checked":""}><span class="ign_switch_slider"></span></label></li>`).join(""),combineAllChecked=NS.getCombineAllFor(platform),userOverrides=NS.getUserOverrides(),overrideKeys=Object.keys(userOverrides),overrideRowsHtml=0===overrideKeys.length?"":overrideKeys.map(key=>{
 const entry=userOverrides[key],pills=[entry.ignUrl?'<span class="ign_override_pill">IGN</span>':"",entry.hltbUrl?'<span class="ign_override_pill ign_override_pill_hltb">HLTB</span>':""].join("")
 ;return`<li class="ign_override_item"><span class="ign_override_item_main"><strong title="${NS.escapeHtml(entry.displayTitle||key)}">${NS.escapeHtml(entry.displayTitle||key)}</strong>${pills}</span><button class="ign_override_remove" data-key="${NS.escapeHtml(key)}" title="Remove override">✕</button></li>`
 }).join("")
-;return`\n            \n        <style>\n            #ign_settings_overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 999999; display: flex; align-items: center; justify-content: center; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }\n            #ign_settings_panel { background: linear-gradient(135deg, rgba(20,20,20,0.98), rgba(35,35,35,0.98)); border-radius: 10px; border-left: 5px solid #ff3e3e; box-shadow: 0 8px 30px rgba(0,0,0,0.6); width: 520px; max-width: 92vw; max-height: 85vh; overflow-y: auto; padding: 20px 22px 22px; color: #ffffff; } #ign_settings_panel h2 { margin: 0 0 4px; font-size: 16px; color: #ff3e3e; text-transform: uppercase; letter-spacing: 0.5px; }\n            #ign_settings_panel h3 { margin: 0 0 10px; font-size: 11px; color: #a1b0bd; text-transform: uppercase; letter-spacing: 0.5px; } .ign_settings_sub { font-size: 11px; color: #8f98a0; margin: 0 0 18px; }\n            /* Each logical group of settings gets its own card - a distinct background/border/radius\n               plus consistent breathing room, so the panel reads as separate topics rather than one\n               continuous wall of controls. #ign_settings_body is the flex column that spaces the\n               cards themselves; padding inside .ign_settings_section spaces each card's own content. */\n            #ign_settings_body { display: flex; flex-direction: column; gap: 14px; margin-top: 16px; }\n            .ign_settings_section { background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.09); border-radius: 10px; padding: 16px 18px; }\n            .ign_settings_section > h3:first-child { margin-top: 0; }\n            .ign_settings_toggle_row { display: flex; align-items: center; justify-content: space-between; padding: 7px 0; font-size: 12px; color: #c6d4df; border-bottom: 1px solid rgba(255,255,255,0.08); cursor: pointer; } .ign_settings_toggle_row:last-child { border-bottom: none; padding-bottom: 0; } .ign_settings_toggle_row:first-child { padding-top: 0; }\n            .ign_switch { position: relative; display: inline-block; width: 36px; height: 20px; flex-shrink: 0; margin-left: 10px; } .ign_switch input { opacity: 0; width: 0; height: 0; }\n            .ign_switch_slider { position: absolute; inset: 0; background: rgba(255,255,255,0.15); border-radius: 20px; transition: 0.2s; } .ign_switch_slider::before { content: ""; position: absolute; height: 14px; width: 14px; left: 3px; top: 3px; background: #ffffff; border-radius: 50%; transition: 0.2s; } .ign_switch input:checked + .ign_switch_slider { background: #66c0f4; } .ign_switch input:checked + .ign_switch_slider::before { transform: translateX(16px); }\n            #ign_order_list { list-style: none; margin: 0; padding: 0; } .ign_order_item { display: flex; align-items: center; gap: 8px; padding: 8px 10px; margin-bottom: 6px; background: rgba(255,255,255,0.07); border-radius: 6px; font-size: 12px; color: #c6d4df; cursor: grab; } .ign_order_item:last-child { margin-bottom: 0; } .ign_order_item.ign_drag_over { border: 1px dashed #66c0f4; } .ign_order_handle { color: #8f98a0; font-size: 14px; }\n            .ign_settings_actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 4px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,0.1); }\n            .ign_order_list_header { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; } .ign_order_list_header h3 { margin: 0; flex: 1; text-align: center; }\n            .ign_separate_col_label { flex-shrink: 0; width: 58px; font-size: 10px; color: #a1b0bd; text-transform: uppercase; font-weight: bold; letter-spacing: 0.2px; line-height: 1.15; }\n            .ign_visible_col_label { flex-shrink: 0; width: 58px; text-align: right; font-size: 10px; color: #a1b0bd; text-transform: uppercase; font-weight: bold; letter-spacing: 0.2px; line-height: 1.15; }\n            .ign_separate_checkbox_wrap { flex-shrink: 0; display: flex; align-items: center; }\n            .ign_separate_checkbox { width: 15px; height: 15px; accent-color: #66c0f4; cursor: pointer; }\n            .ign_order_item .ign_switch { margin-left: auto; }\n            .ign_settings_actions button { border: none; border-radius: 6px; padding: 8px 16px; font-size: 12px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.3px; cursor: pointer; } #ign_settings_save { background: #ff3e3e; color: #ffffff; } #ign_settings_cancel { background: rgba(255,255,255,0.1); color: #c6d4df; }\n            .ign_settings_select { width: 100%; background: rgba(255,255,255,0.06); color: #c6d4df; border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; padding: 8px 10px; font-size: 12px; } .ign_locations_row > div { flex: 1; min-width: 200px; } .ign_locations_row { display: flex; gap: 14px; flex-wrap: wrap; }\n            #ign_override_list { list-style: none; margin: 0 0 10px; padding: 0; max-height: 160px; overflow-y: auto; }\n            .ign_key_location_block { margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.06); } .ign_key_location_block:first-of-type { margin-top: 16px; } .ign_key_location_block h3, #ign_overlay_position_heading { margin-top: 0; font-weight: bold; color: #c6d4df; font-size: 12px; text-transform: none; letter-spacing: normal; }\n            .ign_override_item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px; margin-bottom: 6px; background: rgba(255,255,255,0.07); border-radius: 6px; font-size: 12px; color: #c6d4df; } .ign_override_item:last-child { margin-bottom: 0; } .ign_override_item_main { display: flex; align-items: center; gap: 8px; overflow: hidden; } .ign_override_item_main strong { font-size: 12px; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n            .ign_override_pill { font-size: 9px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.3px; color: #ff3e3e; border: 1px solid rgba(255,62,62,0.5); border-radius: 4px; padding: 1px 5px; flex-shrink: 0; } .ign_override_pill_hltb { color: #66c0f4; border-color: rgba(102,192,244,0.5); } .ign_override_remove { background: transparent; border: none; color: #8f98a0; cursor: pointer; font-size: 13px; padding: 2px 6px; flex-shrink: 0; } .ign_override_remove:hover { color: #ff3e3e; }\n            .ign_override_empty { font-size: 11px; color: #8f98a0; margin: 0 0 10px; } .ign_override_form { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; } .ign_override_form input { background: rgba(255,255,255,0.06); color: #c6d4df; border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; padding: 8px 10px; font-size: 12px; }\n            .ign_override_form button { align-self: flex-end; border: none; border-radius: 6px; padding: 7px 14px; font-size: 11px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.3px; cursor: pointer; background: rgba(102,192,244,0.15); color: #66c0f4; }\n            .ign_platform_pager { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 12px 0 2px; }\n            .ign_pager_arrow { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; padding: 0; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15); color: #c6d4df; border-radius: 6px; width: 30px; height: 30px; cursor: pointer; }\n            /* A text "‹"/"›" glyph sits at x-height in most fonts (like a hyphen), not centered\n               across the full line-height box - flexbox correctly centers the line box, but the\n               visible ink still reads high, with dead space only underneath. An SVG chevron has an\n               exact geometric bounding box instead of font metrics, so flex-centering it is exact. */\n            .ign_pager_arrow svg { display: block; }\n            .ign_pager_arrow:hover { background: rgba(255,255,255,0.12); color: #ffffff; }\n            .ign_pager_label { font-size: 12px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.4px; color: #ffffff; min-width: 90px; text-align: center; }\n        </style>\n            <div id="ign_settings_overlay" data-ign-platform="${platform}">\n                <div id="ign_settings_panel">\n                    <h2>IGN Script Settings</h2>\n                    <p class="ign_settings_sub" style="margin-bottom:0;">Changes apply immediately on save — no page refresh needed.</p>\n                    <div id="ign_settings_body">\n                        <div class="ign_settings_section">\n                            <h3>Enable / Disable Per Site</h3>\n                            ${enableRows}\n                        </div>\n                        <div class="ign_settings_section">\n                            <h3>General</h3>\n                            <label class="ign_settings_toggle_row">\n                                <span>Search HowLongToBeat link when no data found</span>\n                                <span class="ign_switch"><input type="checkbox" id="ign_hltb_search_fallback" ${NS.getConfigFor("showHltbSearchFallback",platform)?"checked":""}><span class="ign_switch_slider"></span></span>\n                            </label>\n                            <label class="ign_settings_toggle_row">\n                                <span>Use the same settings for Steam and Epic</span>\n                                <span class="ign_switch"><input type="checkbox" id="ign_placement_shared" ${shared?"checked":""}><span class="ign_switch_slider"></span></span>\n                            </label>\n                            <div class="ign_platform_pager" style="${showPager?"":"display:none;"}">\n                                <button type="button" id="ign_pager_prev" class="ign_pager_arrow" aria-label="Previous platform"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg></button>\n                                <span class="ign_pager_label">${NS.escapeHtml(platform)} Settings</span>\n                                <button type="button" id="ign_pager_next" class="ign_pager_arrow" aria-label="Next platform"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></button>\n                            </div>\n                        </div>\n                        <div class="ign_settings_section">\n                            <div class="ign_order_list_header"><span class="ign_separate_col_label">Separate Entry</span><h3>Section Order (drag to reorder)</h3><span class="ign_visible_col_label">Visible</span></div>\n                            <ul id="ign_order_list">${orderRows}</ul>\n                            <div id="ign_order_combine_hint"></div>\n                            <label class="ign_settings_toggle_row" style="margin-top:4px;">\n                                <span>Combine all entries in one place</span>\n                                <span class="ign_switch"><input type="checkbox" id="ign_combine_all" ${combineAllChecked?"checked":""}><span class="ign_switch_slider"></span></span>\n                            </label>\n                        </div>\n                        <div class="ign_settings_section">\n                            <h3 id="ign_overlay_position_heading">Overlay Position</h3>\n                            <div class="ign_locations_row">${(()=>{
+;return`\n            \n        <style>\n            #ign_settings_overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 999999; display: flex; align-items: center; justify-content: center; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }\n            #ign_settings_panel { background: linear-gradient(135deg, rgba(20,20,20,0.98), rgba(35,35,35,0.98)); border-radius: 10px; border-left: 5px solid #ff3e3e; box-shadow: 0 8px 30px rgba(0,0,0,0.6); width: 560px; max-width: 92vw; max-height: 85vh; display: flex; flex-direction: column; overflow: hidden; padding: 20px 22px 18px; color: #ffffff; } #ign_settings_panel h2 { margin: 0 0 4px; font-size: 16px; color: #ff3e3e; text-transform: uppercase; letter-spacing: 0.5px; }\n            #ign_settings_panel h3 { margin: 0 0 10px; font-size: 11px; color: #a1b0bd; text-transform: uppercase; letter-spacing: 0.5px; } .ign_settings_sub { font-size: 11px; color: #8f98a0; margin: 0 0 18px; }\n            #ign_settings_body { display: flex; flex-direction: column; gap: 14px; margin-top: 16px; flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-right: 6px; }\n            .ign_settings_section { background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.09); border-radius: 10px; padding: 16px 18px; flex-shrink: 0; }\n            .ign_settings_section > h3:first-child { margin-top: 0; }\n            .ign_settings_toggle_row { display: flex; align-items: center; justify-content: space-between; padding: 7px 0; font-size: 12px; color: #c6d4df; border-bottom: 1px solid rgba(255,255,255,0.08); cursor: pointer; } .ign_settings_toggle_row:last-child { border-bottom: none; padding-bottom: 0; } .ign_settings_toggle_row:first-child { padding-top: 0; }\n            .ign_switch { position: relative; display: inline-block; width: 36px; height: 20px; flex-shrink: 0; margin-left: 10px; } .ign_switch input { opacity: 0; width: 0; height: 0; }\n            .ign_switch_slider { position: absolute; inset: 0; background: rgba(255,255,255,0.15); border-radius: 20px; transition: 0.2s; } .ign_switch_slider::before { content: ""; position: absolute; height: 14px; width: 14px; left: 3px; top: 3px; background: #ffffff; border-radius: 50%; transition: 0.2s; } .ign_switch input:checked + .ign_switch_slider { background: #66c0f4; } .ign_switch input:checked + .ign_switch_slider::before { transform: translateX(16px); }\n            #ign_order_list { list-style: none; margin: 0; padding: 0; } .ign_order_item { display: flex; align-items: center; gap: 8px; padding: 8px 10px; margin-bottom: 6px; background: rgba(255,255,255,0.07); border-radius: 6px; font-size: 12px; color: #c6d4df; cursor: grab; } .ign_order_item:last-child { margin-bottom: 0; } .ign_order_item.ign_drag_over { border: 1px dashed #66c0f4; } .ign_order_handle { color: #8f98a0; font-size: 14px; }\n            .ign_settings_actions { display: flex; justify-content: flex-end; gap: 10px; flex-shrink: 0; margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.1); }\n            .ign_order_list_header { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; } .ign_order_list_header h3 { margin: 0; flex: 1; text-align: center; }\n            .ign_separate_col_label { flex-shrink: 0; width: 58px; font-size: 10px; color: #a1b0bd; text-transform: uppercase; font-weight: bold; letter-spacing: 0.2px; line-height: 1.15; }\n            .ign_visible_col_label { flex-shrink: 0; width: 58px; text-align: right; font-size: 10px; color: #a1b0bd; text-transform: uppercase; font-weight: bold; letter-spacing: 0.2px; line-height: 1.15; }\n            .ign_separate_checkbox_wrap { flex-shrink: 0; display: flex; align-items: center; }\n            .ign_separate_checkbox { width: 15px; height: 15px; accent-color: #66c0f4; cursor: pointer; }\n            .ign_order_item .ign_switch { margin-left: auto; }\n            .ign_settings_actions button { border: none; border-radius: 6px; padding: 8px 16px; font-size: 12px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.3px; cursor: pointer; } #ign_settings_save { background: #ff3e3e; color: #ffffff; } #ign_settings_cancel { background: rgba(255,255,255,0.1); color: #c6d4df; }\n            .ign_size_control { display: flex; align-items: center; gap: 6px; flex-shrink: 0; width: 150px; } .ign_size_range { flex: 1; min-width: 0; margin: 0; accent-color: #66c0f4; cursor: pointer; }\n            .ign_size_input { width: 40px; box-sizing: border-box; background: rgba(255,255,255,0.06); color: #c6d4df; border: 1px solid rgba(255,255,255,0.15); border-radius: 5px; padding: 3px 4px; font-size: 11px; text-align: right; -moz-appearance: textfield; } .ign_size_input::-webkit-outer-spin-button, .ign_size_input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; } .ign_size_unit { font-size: 11px; color: #a1b0bd; margin-left: -3px; }\n            .ign_size_col_label { flex-shrink: 0; width: 150px; margin-right: -16px; text-align: center; font-size: 10px; color: #a1b0bd; text-transform: uppercase; font-weight: bold; letter-spacing: 0.2px; line-height: 1.15; }\n            .ign_settings_toggle_row .ign_font_select { width: 190px; max-width: 190px; flex: 0 0 190px; margin-left: 10px; } .ign_font_label { white-space: nowrap; }\n            .ign_settings_select { width: 100%; background: rgba(255,255,255,0.06); color: #c6d4df; border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; padding: 8px 10px; font-size: 12px; } .ign_locations_row > div { flex: 1; min-width: 200px; } .ign_locations_row { display: flex; gap: 14px; flex-wrap: wrap; }\n            #ign_override_list { list-style: none; margin: 0 0 10px; padding: 0; max-height: 160px; overflow-y: auto; }\n            .ign_key_location_block { margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.06); } .ign_key_location_block:first-of-type { margin-top: 16px; } .ign_key_location_block h3, #ign_overlay_position_heading { margin-top: 0; font-weight: bold; color: #c6d4df; font-size: 12px; text-transform: none; letter-spacing: normal; }\n            .ign_override_item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px; margin-bottom: 6px; background: rgba(255,255,255,0.07); border-radius: 6px; font-size: 12px; color: #c6d4df; } .ign_override_item:last-child { margin-bottom: 0; } .ign_override_item_main { display: flex; align-items: center; gap: 8px; overflow: hidden; } .ign_override_item_main strong { font-size: 12px; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n            .ign_override_pill { font-size: 9px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.3px; color: #ff3e3e; border: 1px solid rgba(255,62,62,0.5); border-radius: 4px; padding: 1px 5px; flex-shrink: 0; } .ign_override_pill_hltb { color: #66c0f4; border-color: rgba(102,192,244,0.5); } .ign_override_remove { background: transparent; border: none; color: #8f98a0; cursor: pointer; font-size: 13px; padding: 2px 6px; flex-shrink: 0; } .ign_override_remove:hover { color: #ff3e3e; }\n            .ign_override_empty { font-size: 11px; color: #8f98a0; margin: 0 0 10px; } .ign_override_form { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; } .ign_override_form input { background: rgba(255,255,255,0.06); color: #c6d4df; border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; padding: 8px 10px; font-size: 12px; }\n            .ign_override_form button { align-self: flex-end; border: none; border-radius: 6px; padding: 7px 14px; font-size: 11px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.3px; cursor: pointer; background: rgba(102,192,244,0.15); color: #66c0f4; }\n            .ign_platform_pager { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 12px 0 2px; }\n            .ign_pager_arrow { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; padding: 0; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15); color: #c6d4df; border-radius: 6px; width: 30px; height: 30px; cursor: pointer; }\n            .ign_pager_arrow svg { display: block; }\n            .ign_pager_arrow:hover { background: rgba(255,255,255,0.12); color: #ffffff; }\n            .ign_pager_label { font-size: 12px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.4px; color: #ffffff; min-width: 90px; text-align: center; }\n        </style>\n            <div id="ign_settings_overlay" data-ign-platform="${platform}">\n                <div id="ign_settings_panel">\n                    <h2>IGN Script Settings</h2>\n                    <p class="ign_settings_sub" style="margin-bottom:0;">Changes apply immediately on save — no page refresh needed.</p>\n                    <div id="ign_settings_body">\n                        <div class="ign_settings_section">\n                            <h3>Enable / Disable Per Site</h3>\n                            ${enableRows}\n                        </div>\n                        <div class="ign_settings_section">\n                            <h3>General</h3>\n                            <label class="ign_settings_toggle_row">\n                                <span>Search HowLongToBeat link when no data found</span>\n                                <span class="ign_switch"><input type="checkbox" id="ign_hltb_search_fallback" ${NS.getConfigFor("showHltbSearchFallback",platform)?"checked":""}><span class="ign_switch_slider"></span></span>\n                            </label>\n                            <label class="ign_settings_toggle_row">\n                                <span>Highlight "Strong Sexual Content" in ESRB description</span>\n                                <span class="ign_switch"><input type="checkbox" id="ign_highlight_sexual_content" ${NS.getConfigFor("highlightSexualContent",platform)?"checked":""}><span class="ign_switch_slider"></span></span>\n                            </label>\n                            <label class="ign_settings_toggle_row">\n                                <span class="ign_font_label">Text font</span>\n                                <select id="ign_font_family" class="ign_settings_select ign_font_select">${fontOptionsHtml}</select>\n                            </label>\n                            <label class="ign_settings_toggle_row">\n                                <span>Use the same settings for Steam and Epic</span>\n                                <span class="ign_switch"><input type="checkbox" id="ign_placement_shared" ${shared?"checked":""}><span class="ign_switch_slider"></span></span>\n                            </label>\n                            <div class="ign_platform_pager" style="${showPager?"":"display:none;"}">\n                                <button type="button" id="ign_pager_prev" class="ign_pager_arrow" aria-label="Previous platform"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg></button>\n                                <span class="ign_pager_label">${NS.escapeHtml(platform)} Settings</span>\n                                <button type="button" id="ign_pager_next" class="ign_pager_arrow" aria-label="Next platform"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></button>\n                            </div>\n                        </div>\n                        <div class="ign_settings_section">\n                            <div class="ign_order_list_header"><span class="ign_separate_col_label">Separate Entry</span><h3>Section Order (drag to reorder)</h3><span class="ign_size_col_label">Size</span><span class="ign_visible_col_label">Visible</span></div>\n                            <ul id="ign_order_list">${orderRows}</ul>\n                            <div id="ign_order_combine_hint"></div>\n                            <label class="ign_settings_toggle_row" style="margin-top:4px;">\n                                <span>Combine all entries in one place</span>\n                                <span class="ign_switch"><input type="checkbox" id="ign_combine_all" ${combineAllChecked?"checked":""}><span class="ign_switch_slider"></span></span>\n                            </label>\n                        </div>\n                        <div class="ign_settings_section">\n                            <h3 id="ign_overlay_position_heading">Overlay Position</h3>\n                            <div class="ign_locations_row">${(()=>{
 const current=NS.getBadgePositionFor(platform),opts=NS.BADGE_POSITION_OPTIONS.map(opt=>`<option value="${opt.value}" ${opt.value===current?"selected":""}>${NS.escapeHtml(opt.label)}</option>`).join("")
 ;return`<div><select id="ign_badge_position_${platform}" class="ign_settings_select">${opts}</select></div>`
 })()}</div>\n                            <p id="ign_separate_entry_locations_heading" class="ign_settings_sub" style="margin-top:16px;margin-bottom:6px;${combineAllChecked?"display:none;":""}"><strong style="color:#c6d4df;">Separate Entry Locations:</strong></p>\n                            <div id="ign_key_locations_wrap" style="${combineAllChecked?"display:none;":""}">${NS.getSectionOrderFor(platform).filter(isKeySeparate).map(key=>{
@@ -673,7 +711,15 @@ const current=NS.getSectionLocationFor(key,platform),opts=NS.LOCATION_OPTIONS.ma
 })(key)}</div></div>`
 }).join("")}</div>\n                            <div id="ign_shared_location_notes" style="${combineAllChecked?"display:none;":""}"></div>\n                        </div>\n                        <div class="ign_settings_section">\n                            <h3>Per-Title Overrides</h3>\n                            <p class="ign_settings_sub" style="margin-bottom:0;">Add/Override IGN/HowLongToBeat data. Useful when no data is found. Shared between Steam and Epic.</p>\n                            ${0===overrideKeys.length?'<p class="ign_override_empty" style="margin-top:10px;">No overrides added yet.</p>':`<ul id="ign_override_list" style="margin-top:10px;">${overrideRowsHtml}</ul>`}\n                            <div class="ign_override_form">\n                                <input type="text" id="ign_override_title" placeholder="Game title, exactly as shown on the store page">\n                                <input type="text" id="ign_override_ign_url" placeholder="IGN URL (optional) — e.g. https://www.ign.com/games/some-slug">\n                                <input type="text" id="ign_override_hltb_url" placeholder="HowLongToBeat URL (optional) — e.g. https://howlongtobeat.com/game/1234">\n                                <button id="ign_override_add">Add / Update</button>\n                            </div>\n                        </div>\n                    </div>\n                    <div class="ign_settings_actions"><button id="ign_settings_cancel">Cancel</button><button id="ign_settings_save">Save</button></div>\n                </div>\n            </div>`
 }())
-;const overlay=document.getElementById("ign_settings_overlay"),panelEl=document.getElementById("ign_settings_panel"),list=document.getElementById("ign_order_list"),newPlatform=overlay.dataset.ignPlatform
+;const overlay=document.getElementById("ign_settings_overlay"),panelEl=document.getElementById("ign_settings_body"),list=document.getElementById("ign_order_list"),newPlatform=overlay.dataset.ignPlatform
+;!function(overlay){
+overlay.querySelectorAll(".ign_size_control").forEach(control=>{
+const range=control.querySelector(".ign_size_range"),input=control.querySelector(".ign_size_input"),item=control.closest(".ign_order_item")
+;range.addEventListener("input",()=>{input.value=range.value}),input.addEventListener("input",()=>{
+const n=parseFloat(input.value)
+;isFinite(n)&&(range.value=NS.clampSectionSize(n))
+}),input.addEventListener("change",()=>{input.value=NS.clampSectionSize(input.value),range.value=input.value}),control.addEventListener("mouseenter",()=>{item&&(item.draggable=!1)}),control.addEventListener("mouseleave",()=>{item&&(item.draggable=!0)})
+})}(overlay)
 ;!function(listEl){let draggedItem=null
 ;listEl.querySelectorAll(".ign_order_item").forEach(item=>{
 item.addEventListener("dragstart",()=>{
@@ -743,6 +789,16 @@ cb.dispatchEvent(new Event("change",{bubbles:!0})))}
 if(null!==snap.hltbSearchFallback){
 const cb=overlay.querySelector("#ign_hltb_search_fallback")
 ;cb&&(cb.checked=snap.hltbSearchFallback)}
+Object.keys(snap.sizeInputs||{}).forEach(id=>{
+const el=overlay.querySelector("#"+id)
+;el&&(el.value=snap.sizeInputs[id],el.dispatchEvent(new Event("input",{bubbles:!0})))
+})
+;if(null!==snap.fontFamily&&void 0!==snap.fontFamily){
+const sel=overlay.querySelector("#ign_font_family")
+;sel&&(sel.value=snap.fontFamily)}
+if(null!==snap.highlightSexualContent){
+const cb=overlay.querySelector("#ign_highlight_sexual_content")
+;cb&&(cb.checked=snap.highlightSexualContent)}
 [snap.locationSelects,snap.positionSelects].forEach(map=>{
 Object.keys(map).forEach(id=>{
 const sel=overlay.querySelector("#"+id)
@@ -770,9 +826,12 @@ sectionKey in s.visibleMap&&(NS.SECTION_CONFIG_KEYS[sectionKey]||[]).forEach(con
 }),
 NS.setSectionOrderFor(p,s.order),null!==s.combineAll&&void 0!==s.combineAll&&NS.setCombineAllFor(p,s.combineAll),
 null!==s.hltbSearchFallback&&void 0!==s.hltbSearchFallback&&NS.setConfigFor("showHltbSearchFallback",p,s.hltbSearchFallback),
+null!==s.highlightSexualContent&&void 0!==s.highlightSexualContent&&NS.setConfigFor("highlightSexualContent",p,s.highlightSexualContent),
+null!==s.fontFamily&&void 0!==s.fontFamily&&NS.setFontFor(p,s.fontFamily),
 void 0!==s.positionValue&&NS.setBadgePositionFor(p,s.positionValue),
 s.order.forEach(key=>{
-NS.setSectionLocationFor(key,p,s.locationMap.hasOwnProperty(key)?s.locationMap[key]:"inline")
+NS.setSectionLocationFor(key,p,s.locationMap.hasOwnProperty(key)?s.locationMap[key]:"inline"),
+s.sizeMap&&s.sizeMap.hasOwnProperty(key)&&NS.setSectionSizeFor(key,p,s.sizeMap[key])
 })}
 pagerPrev&&pagerPrev.addEventListener("click",()=>flipPager(-1)),pagerNext&&pagerNext.addEventListener("click",()=>flipPager(1)),
 overlay.querySelectorAll("input[data-site-enable]").forEach(input=>input.addEventListener("change",()=>{
@@ -787,26 +846,30 @@ const shared=NS.getSettingsShared(),platform=getEffectivePlatform()
 ;if(shared){const visibleMap={}
 ;list.querySelectorAll(".ign_visible_checkbox").forEach(cb=>{
 visibleMap[cb.dataset.key]=cb.checked})
-;const order=Array.from(list.querySelectorAll(".ign_order_item")).map(li=>li.dataset.key),combineAll=!!combineAllCheckbox&&combineAllCheckbox.checked,hltbSearchFallbackCb=overlay.querySelector("#ign_hltb_search_fallback"),hltbSearchFallback=!!hltbSearchFallbackCb&&hltbSearchFallbackCb.checked,posSel=overlay.querySelector(`#ign_badge_position_${platform}`),locationMap={}
+;const order=Array.from(list.querySelectorAll(".ign_order_item")).map(li=>li.dataset.key),combineAll=!!combineAllCheckbox&&combineAllCheckbox.checked,hltbSearchFallbackCb=overlay.querySelector("#ign_hltb_search_fallback"),hltbSearchFallback=!!hltbSearchFallbackCb&&hltbSearchFallbackCb.checked,highlightSexualContentCb=overlay.querySelector("#ign_highlight_sexual_content"),highlightSexualContent=!!highlightSexualContentCb&&highlightSexualContentCb.checked,fontSel=overlay.querySelector("#ign_font_family"),fontFamily=fontSel?fontSel.value:null,posSel=overlay.querySelector(`#ign_badge_position_${platform}`),locationMap={},sizeMap={}
 ;order.forEach(key=>{
-const sel=overlay.querySelector(`#ign_${key}_location_${platform}`)
+const sizeSel=overlay.querySelector(`#ign_${key}_size_${platform}`)
+;sizeSel&&(sizeMap[key]=sizeSel.value)
+;const sel=overlay.querySelector(`#ign_${key}_location_${platform}`)
 ;locationMap[key]=sel?sel.value:"inline"});const s={
 order:order,visibleMap:visibleMap,combineAll:combineAll,
-hltbSearchFallback:hltbSearchFallback,
-locationMap:locationMap,
+hltbSearchFallback:hltbSearchFallback,highlightSexualContent:highlightSexualContent,fontFamily:fontFamily,
+locationMap:locationMap,sizeMap:sizeMap,
 positionValue:posSel?posSel.value:void 0}
 ;NS.PLATFORMS.forEach(p=>writeSettingsForPlatform(p,s))
 }else{const visibleMap={}
 ;list.querySelectorAll(".ign_visible_checkbox").forEach(cb=>{
 visibleMap[cb.dataset.key]=cb.checked})
-;const order=Array.from(list.querySelectorAll(".ign_order_item")).map(li=>li.dataset.key),combineAll=!!combineAllCheckbox&&combineAllCheckbox.checked,hltbSearchFallbackCb=overlay.querySelector("#ign_hltb_search_fallback"),hltbSearchFallback=!!hltbSearchFallbackCb&&hltbSearchFallbackCb.checked,posSel=overlay.querySelector(`#ign_badge_position_${platform}`),locationMap={}
+;const order=Array.from(list.querySelectorAll(".ign_order_item")).map(li=>li.dataset.key),combineAll=!!combineAllCheckbox&&combineAllCheckbox.checked,hltbSearchFallbackCb=overlay.querySelector("#ign_hltb_search_fallback"),hltbSearchFallback=!!hltbSearchFallbackCb&&hltbSearchFallbackCb.checked,highlightSexualContentCb=overlay.querySelector("#ign_highlight_sexual_content"),highlightSexualContent=!!highlightSexualContentCb&&highlightSexualContentCb.checked,fontSel=overlay.querySelector("#ign_font_family"),fontFamily=fontSel?fontSel.value:null,posSel=overlay.querySelector(`#ign_badge_position_${platform}`),locationMap={},sizeMap={}
 ;order.forEach(key=>{
-const sel=overlay.querySelector(`#ign_${key}_location_${platform}`)
+const sizeSel=overlay.querySelector(`#ign_${key}_size_${platform}`)
+;sizeSel&&(sizeMap[key]=sizeSel.value)
+;const sel=overlay.querySelector(`#ign_${key}_location_${platform}`)
 ;locationMap[key]=sel?sel.value:"inline"
 }),writeSettingsForPlatform(platform,{order:order,
 visibleMap:visibleMap,combineAll:combineAll,
-hltbSearchFallback:hltbSearchFallback,
-locationMap:locationMap,
+hltbSearchFallback:hltbSearchFallback,highlightSexualContent:highlightSexualContent,fontFamily:fontFamily,
+locationMap:locationMap,sizeMap:sizeMap,
 positionValue:posSel?posSel.value:void 0
 }),Object.keys(platformDrafts).forEach(otherPlatform=>{
 if(otherPlatform===platform)return
@@ -814,10 +877,13 @@ if(otherPlatform===platform)return
 ;const locMap={};snap.order.forEach(key=>{
 const id=`ign_${key}_location_${otherPlatform}`
 ;locMap[key]=snap.locationSelects.hasOwnProperty(id)?snap.locationSelects[id]:"inline"
+});const sizeMap={};snap.order.forEach(key=>{
+const id=`ign_${key}_size_${otherPlatform}`
+;snap.sizeInputs&&snap.sizeInputs.hasOwnProperty(id)&&(sizeMap[key]=snap.sizeInputs[id])
 }),writeSettingsForPlatform(otherPlatform,{order:snap.order,
 visibleMap:snap.visible,combineAll:snap.combineAll,
-hltbSearchFallback:snap.hltbSearchFallback,
-locationMap:locMap,
+hltbSearchFallback:snap.hltbSearchFallback,highlightSexualContent:snap.highlightSexualContent,fontFamily:snap.fontFamily,
+locationMap:locMap,sizeMap:sizeMap,
 positionValue:snap.positionSelects[`ign_badge_position_${otherPlatform}`]
 })})}
 overlay.remove(),platformDrafts={},NS.registerMenuCommands(),refreshBadgeNow()

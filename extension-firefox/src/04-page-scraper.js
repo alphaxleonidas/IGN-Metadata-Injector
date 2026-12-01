@@ -1,18 +1,7 @@
 (function (NS) {
     "use strict";
     const cleanSteamTitle = raw => raw.replace(/^Save \d+% on /i, "").replace(/^Pre-purchase /i, "").replace(/ on Steam$/i, "").trim();
-    // Demo listings are separate store pages from the full game (e.g. "Ratchet & Clank: Rift Apart
-    // Demo") but should still resolve to the full game's IGN/HLTB data, so "Demo" is stripped from
-    // whatever title gets used for matching/display.
     const stripDemoSuffix = title => title.replace(/[\s:-]*\bdemo\b\s*$/i, "").trim();
-    // Epic's storefront is a single-domain SPA - the homepage, /browse listing,
-    // /news, /wishlist, /library, /achievements, etc. all share the same
-    // origin as an actual game page and can still contain some <h1> (e.g. a
-    // hero banner or section heading), which would otherwise get misread as a
-    // game title. Real product/DLC pages and bundle pages are the only ones
-    // that live under a /p/<slug> or /bundles/<slug> path (locale prefix
-    // optional, e.g. /en-US/p/hades) - everything else is treated as "not a
-    // game page" regardless of what's in the DOM.
     function isEpicProductPage() {
         return /\/(p|bundles)\/[^/?#]+/i.test(window.location.pathname);
     }
@@ -73,24 +62,12 @@
         });
         return names;
     };
-    // Climbs from a marker element up to the row that's a direct child of `container` — anchors to
-    // real content (a testid, a link) instead of hashed/unstable classes.
     function rowUnder(container, markerEl) {
         if (!container || !markerEl) return null;
         let node = markerEl;
         while (node && node.parentElement && node.parentElement !== container) node = node.parentElement;
         return node && node.parentElement === container ? node : null;
     }
-    // Epic's product page, as of the current markup (verified against a saved copy of a real page):
-    //   <main> > <header><h1>title</h1>...</header>, tab nav, and a two-column row:
-    //     [main column: media carousel, short description, tag rows, long description ([data-testid="ldesc"])]
-    //     [sidebar wrapper > <section>: logo, ratings, price + buy buttons, metadata rows (with a <time>)]
-    //   then full-width <section>s below (editions, DLC, reviews, "System Requirements", ...).
-    // There is no <aside>, and none of the old data-testids (purchase-cta-button, pdp-title,
-    // metadata-developer-single, about-*) exist any more. Class names are hashed CSS-module names that
-    // change between deploys, so nothing here selects by class: anchors are found through tags
-    // (h1/header/section/time/button), the one stable test id (ldesc), and structure (siblings/parents).
-    // Every field is null when its anchor can't be found, and the caller then warns (see below).
     function findEpicLayout() {
         const main = document.querySelector("main") || document.body;
         const h1 = main.querySelector("h1") || document.querySelector("h1");
@@ -101,14 +78,11 @@
         let sidebarWrapper = sidebarSection ? sidebarSection.parentElement : null;
         let mainColumn = sidebarWrapper ? sidebarWrapper.previousElementSibling : null;
         if (!mainColumn && ldesc) {
-            // Fallback: climb from the long description to the column whose next sibling holds the sidebar.
             for (let node = ldesc; node && node.parentElement && node.parentElement !== main; node = node.parentElement) {
                 const sib = node.nextElementSibling;
                 if (sib && sib.querySelector("section")) { mainColumn = node; sidebarWrapper = sib; sidebarSection = sib.querySelector("section"); break; }
             }
         }
-        // The release-date row's container: climb from <time> to the first ancestor whose parent has
-        // several children (that ancestor is one metadata row; its parent is the list of rows).
         let metaContainer = null;
         if (timeEl && sidebarSection && sidebarSection.contains(timeEl)) {
             let row = timeEl;
@@ -116,7 +90,6 @@
             const container = row.parentElement;
             if (container && container !== sidebarSection && sidebarSection.contains(container)) metaContainer = container;
         }
-        // The price + buy-button block: the sidebar row that contains the first button in the sidebar.
         const firstSidebarButton = sidebarSection ? sidebarSection.querySelector("button") : null;
         return {
             main, header, sidebarSection, sidebarWrapper, mainColumn, metaContainer,
@@ -125,10 +98,6 @@
             purchasePanel: sidebarSection && firstSidebarButton ? rowUnder(sidebarSection, firstSidebarButton) : null
         };
     }
-    // Epic: anchor immediately after the whole "System Requirements" section (shared by the explicit
-    // "Bottom of Left Sidebar" position and the settings gear on mobile). The heading text is
-    // localized, so when it can't be matched the last full-width <section> outside the sidebar is
-    // used instead (System Requirements is the last one on the page).
     function findEpicBelowSystemRequirements(layout) {
         const heading = Array.from(document.querySelectorAll("h2, h3")).find(h => /system requirements/i.test(h.textContent || ""));
         let section = heading ? heading.closest("section") : null;
@@ -138,10 +107,6 @@
         }
         return section && section.parentElement ? { element: section, position: "after" } : null;
     }
-    // Epic's markup changes without notice. When a Location's anchor can't be found the code falls back
-    // to the top of <main> (above the game title) no matter what the setting says - so that case is
-    // reported once per Location, with a dump of what the page actually contains, instead of failing
-    // silently.
     const epicAnchorWarned = {};
     function warnEpicAnchorMissing(pref, layout) {
         if (epicAnchorWarned[pref]) return;
@@ -164,15 +129,9 @@
             if (pref === "abovePrice") { const purchaseArea = document.querySelector("#game_area_purchase"); if (purchaseArea) return { element: purchaseArea, position: "before" }; }
             if (pref === "belowGameMedia") {
                 const media = document.querySelector(".highlight_ctn");
-                // Align width/position to .highlight_overflow (the actual clipped carousel bounds)
-                // rather than .highlight_ctn itself — the outer wrapper's own measured rect runs
-                // wider than the visible media, which was stretching the badge too far right.
                 if (media) return { element: media, position: "after", alignTo: media.querySelector(".highlight_overflow") || media };
             }
             if (pref === "belowLeftSidebar") {
-                // Anchored on "System Requirements" (.sys_req + its fade/read-more overlay share one
-                // .game_page_autocollapse_ctn wrapper) — stays inside .leftcol's normal flow, so no
-                // findSafeAfterTarget/alignTo needed here (unlike escaping the leftcol/rightcol row).
                 const sysReq = document.querySelector(".sys_req");
                 const sysReqCtn = sysReq && sysReq.closest(".game_page_autocollapse_ctn");
                 if (sysReqCtn) return { element: sysReqCtn, position: "after" };
@@ -192,16 +151,11 @@
             const layout = findEpicLayout();
             if (pref === "aboveTitle" && layout.header) return { element: layout.header, position: "before" };
             if (pref === "belowGameMedia" && layout.carousel) return { element: layout.carousel, position: "after" };
-            // Epic's "Above Game Description" = between the tag rows and the long description.
             if (pref === "abovePrice" && layout.descRoot) return { element: layout.descRoot, position: "before" };
             if (pref === "aboveRightSidebarMetadata" && layout.metaContainer) return { element: layout.metaContainer, position: "before" };
             if (pref === "belowRightSidebarMetadata" && layout.metaContainer) return { element: layout.metaContainer, position: "after" };
-            // The sidebar column is sticky-positioned, so content appended inside it only becomes visible
-            // once it un-sticks, by when the page has scrolled past. Escaping to normal flow after the whole
-            // row avoids that; alignTo re-aligns it visually under the sidebar's column afterward.
             if (pref === "sidebarBottom" && layout.sidebarWrapper) return { element: NS.findSafeAfterTarget(layout.sidebarWrapper), position: "after", alignTo: layout.sidebarWrapper };
             if (pref === "belowLeftSidebar") { const anchor = findEpicBelowSystemRequirements(layout); if (anchor) return anchor; }
-            // "Default" = top of the right-hand sidebar column (the old <aside> prepend, on today's markup).
             if (pref === "default" && layout.sidebarWrapper) return { element: layout.sidebarWrapper, position: "prepend" };
             warnEpicAnchorMissing(pref, layout);
             if (layout.main) return { element: layout.main, position: "prepend" };

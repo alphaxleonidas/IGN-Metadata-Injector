@@ -22,11 +22,6 @@
             onerror: empty
         });
     };
-    // HLTB's table class names are CSS-module hashes (currently "M5Fuva_game_main_table", previously
-    // "GameTimeTable_game_main_table__...") that change between deploys, so the table is found by what
-    // it CONTAINS - a header cell with the wanted column name - never by class. The platform table on
-    // the same page has no Average/Leisure header, so it is skipped automatically; with several
-    // single/co-op/versus tables the first one that has the column wins, as before.
     function parseHltbTableColumn(doc, columnName) {
         const want = columnName.toLowerCase();
         for (const table of doc.querySelectorAll("table")) {
@@ -46,10 +41,6 @@
         }
         return [];
     }
-    // Fallback when the visible table can't be parsed at all: the same numbers are in the page's
-    // Next.js data (#__NEXT_DATA__ -> props.pageProps.game.data.game[0]) in seconds. Checked against
-    // a real HLTB page: Average=comp_*_avg, Median=comp_*_med, Rushed=comp_*_l, Leisure=comp_*_h, and
-    // HLTB shows whole minutes (floor), e.g. comp_main_h 29132s -> "8h 5m", comp_plus_h 39741s -> "11h 2m".
     const HLTB_JSON_SUFFIX = { average: "avg", median: "med", rushed: "l", leisure: "h" };
     function formatHltbSeconds(sec) {
         const totalMin = Math.floor(sec / 60), h = Math.floor(totalMin / 60), m = totalMin % 60;
@@ -83,11 +74,6 @@
             onerror: empty
         });
     };
-    // Leisure Time is the only HLTB value scraped from HowLongToBeat's own game page (everything else
-    // comes from IGN's page), so when HLTB changes its markup or blocks the request it used to fail
-    // completely silently - every path just returned []. Each failure mode now says which one it was
-    // in the console (prefixed so it's easy to filter), including a short description of what the
-    // response actually contained, so a markup change can be fixed against the real page.
     const LEISURE_LOG = "[IGN Metadata Injector] HLTB Leisure Time:";
     function describeHltbDoc(doc, responseText) {
         return {

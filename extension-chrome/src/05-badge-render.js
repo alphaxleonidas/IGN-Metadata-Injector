@@ -1,8 +1,14 @@
 (function(NS) {
     "use strict";
-    const BADGE_STYLE = `margin: 10px auto; padding: 14px 16px; background: linear-gradient(135deg, rgba(20,20,20,0.95), rgba(35,35,35,0.95)); border-radius: 8px; border-left: 5px solid #ff3e3e; box-shadow: 0 4px 15px rgba(0,0,0,0.5); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; width: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; clear: both; color: #ffffff; grid-column: 1 / -1;`;
+    const BADGE_STYLE = `margin: 10px auto; padding: 14px 16px; background: linear-gradient(135deg, rgba(20,20,20,0.95), rgba(35,35,35,0.95)); border-radius: 8px; border-left: 5px solid #ff3e3e; box-shadow: 0 4px 15px rgba(0,0,0,0.5); width: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; clear: both; color: #ffffff; grid-column: 1 / -1;`;
+    const badgeStyle = () => `${BADGE_STYLE} font-family: ${NS.getFontStack()};`;
     const statBlock = (value, label, valueSize = "18px", valueColor = "#ffffff", labelSize = "8px") => `<div style="display:flex;flex-direction:column;align-items:center;flex:1;text-align:center;"><span style="font-size:${valueSize};font-weight:bold;color:${valueColor};line-height:1.1;">${NS.escapeHtml(value)}</span><span style="font-size:${labelSize};color:#a1b0bd;text-transform:uppercase;font-weight:bold;margin-top:3px;white-space:nowrap;">${NS.escapeHtml(label)}</span></div>`;
     const divider = (height = "32px") => `<div style="border-left:1px solid rgba(255,255,255,0.15);height:${height};"></div>`;
+    const withSectionSize = (key, html) => {
+        if (!html) return html;
+        const percent = NS.getSectionSize(key);
+        return percent !== 100 ? `<div style="zoom:${percent / 100};">${html}</div>` : html;
+    };
     const sectionRow = (extra = "") => `border-top:1px solid rgba(255,255,255,0.15);padding-top:10px;${extra}`;
     const gearButtonHtml = (extraStyle = "") => `<button type="button" class="ign_open_settings_gear" title="IGN Metadata Injector settings" style="background:transparent;border:none;color:#8f98a0;cursor:pointer;font-size:14px;line-height:1;padding:2px 4px;flex-shrink:0;${extraStyle}">⚙</button>`;
     function buildTopRow(ignScore, userScore, ignUrl, displayName) {
@@ -43,10 +49,20 @@
         if (!NS.getConfig("showAward") || !awardData) return "";
         return `<a href="https://www.ign.com/icons" target="_blank" rel="noopener noreferrer" style="${sectionRow("display:flex;align-items:center;justify-content:space-between;font-size:11px;text-decoration:none;")}"><span style="color:#a1b0bd;font-weight:bold;">Leaderboard Rank:</span><span style="color:#f1c40f;font-weight:bold;font-size:12px;text-transform:uppercase;letter-spacing:0.3px;">#${NS.escapeHtml(awardData.rank)} (${NS.escapeHtml(awardData.label)}) ↗</span></a>`;
     }
+    function buildEsrbDescriptorHtml(descriptors) {
+        const parts = descriptors.split(/\s*[,;|\n]\s*|(?<=[a-z])(?=[A-Z])/).map(p => p.trim()).filter(Boolean);
+        const highlightSexualContent = NS.getConfig("highlightSexualContent");
+        return parts.map((part, i) => {
+            let text = NS.escapeHtml(part);
+            if (highlightSexualContent) text = text.replace(/(?:strong\s+)?sexual\s+content/gi, m => `<span style="background:#ffd84d;color:#14181c;padding:1px 5px;border-radius:3px;">${m}</span>`);
+            if (i < parts.length - 1) text += ",";
+            return `<span style="display:inline-block;margin-right:3px;">${text}</span>`;
+        }).join(" ");
+    }
     function buildEsrbRow(esrbImgSrc, esrbAlt, esrbDescriptors) {
         if (!NS.getConfig("showEsrb") || !(esrbImgSrc || esrbDescriptors)) return "";
         const img = esrbImgSrc ? `<img src="${esrbImgSrc}" alt="${NS.escapeHtml(esrbAlt)}" title="${NS.escapeHtml(esrbAlt)}" style="height:56px;border-radius:4px;flex-shrink:0;box-shadow:0 2px 5px rgba(0,0,0,0.3);" />` : "";
-        const desc = esrbDescriptors ? `<span style="color:#d0d0d0;font-size:10px;line-height:1.3;margin-top:2px;">${NS.escapeHtml(esrbDescriptors)}</span>` : "";
+        const desc = esrbDescriptors ? `<span style="color:#e4e9ee;font-size:11px;line-height:1.7;margin-top:4px;letter-spacing:0.2px;">${buildEsrbDescriptorHtml(esrbDescriptors)}</span>` : "";
         const displayAlt = NS.normalizeEsrbLabel(esrbAlt);
         return `<div style="${sectionRow("display:flex;align-items:flex-start;gap:12px;")}">${img}<div style="display:flex;flex-direction:column;justify-content:flex-start;gap:2px;flex:1;"><span style="color:#ffffff;font-size:15px;font-weight:bold;line-height:1.2;">${NS.escapeHtml(displayAlt)}</span>${desc}</div>${gearButtonHtml("margin-left:auto;")}</div>`;
     }
@@ -92,39 +108,22 @@
         if (!NS.getConfig("showHltb")) return "";
         const displayData = (hltbData || []).filter(item => !/all styles/i.test(item.label));
         if (displayData.length > 0) return hltbSectionHtml("HowLongToBeat", "#66c0f4", displayData, hltbUrl);
-        // IGN's page had no embedded HLTB widget (or it parsed to nothing) -
-        // offer a direct search link instead of showing nothing at all.
-        // hltbUrl is always populated by this point (resolveHltbUrl() below
-        // already falls back to a howlongtobeat.com search-query URL when
-        // there's no real page-sourced link), so this is always actionable.
         if (!NS.getConfig("showHltbSearchFallback")) return "";
         return buildHltbSearchFallbackHtml(hltbUrl);
     }
     function buildHltbSearchFallbackHtml(hltbUrl) {
         if (!hltbUrl) return "";
-        // hltbUrl here is either a real, specific HowLongToBeat page (a per-title override, or a
-        // /game/<id> link IGN's own page linked to) that simply had no parseable time-table on it,
-        // or the generic constructed https://howlongtobeat.com/?q=<name> search query used when no
-        // specific page is known at all. Labeling both cases identically as "Search on..." made a
-        // working override look like it was being ignored - the label now reflects which one it is.
         const isSpecificLink = /\/game\//i.test(hltbUrl);
         const label = isSpecificLink ? "View on HowLongToBeat" : "Search on HowLongToBeat";
         return `<div style="${sectionRow("display:flex;align-items:center;justify-content:space-between;")}"><a href="${hltbUrl}" target="_blank" rel="noopener noreferrer" style="font-size:11px;color:#66c0f4;font-weight:bold;text-decoration:none;text-transform:uppercase;letter-spacing:0.3px;">${label} ↗</a>${gearButtonHtml()}</div>`;
     }
     NS.buildLeisureRow = (leisureData, hltbUrl) =>
-        (!NS.getConfig("showLeisure") || !leisureData || leisureData.length === 0) ? "" : hltbSectionHtml("HLTB Leisure Time", "#9b59b6", leisureData, hltbUrl);
-    // Shared by buildHltbRow/buildLeisureRow: only the title text links out to HowLongToBeat — the
-    // stat blocks stay plain — plus a settings gear beside it.
+        (!NS.getConfig("showLeisure") || !leisureData || leisureData.length === 0) ? "" : withSectionSize("leisure", hltbSectionHtml("HLTB Leisure Time", "#9b59b6", leisureData, hltbUrl));
     function hltbSectionHtml(title, color, data, hltbUrl) {
         const items = data.map(item => statBlock(item.time, NS.relabelHltb(item.label), "16px", color, "10px")).join(divider("26px"));
         return `<div style="${sectionRow("display:flex;flex-direction:column;gap:8px;")}"><div style="display:flex;align-items:center;justify-content:space-between;"><a href="${hltbUrl}" target="_blank" rel="noopener noreferrer" style="font-size:10px;color:${color};text-transform:uppercase;font-weight:bold;text-decoration:none;">${title} ↗</a>${gearButtonHtml()}</div><div style="display:flex;align-items:center;justify-content:space-around;background:rgba(0,0,0,0.4);padding:8px 4px;border-radius:4px;">${items}</div></div>`;
     }
     const resolveHltbUrl = (hltbUrl, displayName) => hltbUrl || `https://howlongtobeat.com/?q=${encodeURIComponent(displayName)}`;
-    // Some wrapper elements (e.g. styled with display:contents, common in CSS-in-JS component
-    // composition) generate no box of their own - getBoundingClientRect() on one returns all
-    // zeros even though its children render normally. Falling back to the union of the element's
-    // own children's rects in that case avoids collapsing the aligned node to zero width/position
-    // (which visually looked like it landed at the far left instead of under the intended column).
     function getVisualRect(el) {
         const rect = el.getBoundingClientRect();
         if (rect.width > 0 || rect.height > 0) return rect;
@@ -144,10 +143,8 @@
         else if (position === "prepend") element.prepend(node);
         else element.appendChild(node);
         if (!alignTo) return;
-        // node now sits in normal flow outside alignTo's original (sticky) column — visually
-        // re-align it under that column using real measured position/width.
         const targetRect = getVisualRect(alignTo), parentRect = node.parentNode.getBoundingClientRect();
-        if (targetRect.width === 0) return; // couldn't measure anything real - leave the node at its natural width/position rather than collapsing it
+        if (targetRect.width === 0) return;
         node.style.width = targetRect.width + "px";
         node.style.marginLeft = (targetRect.left - parentRect.left) + "px";
         node.style.marginRight = "auto";
@@ -165,28 +162,12 @@
         insertAtTarget(badgeCtn, targetObj);
         return true;
     }
-    // Renders a section as its own standalone element at `location` (removing any stale copy
-    // first), or does nothing if html is empty. Used for the settings gear standalone.
     NS.renderStandalone = function renderStandalone(className, html, location) {
         document.querySelector("." + className)?.remove();
         if (!html) return;
         const targetObj = NS.getTargetInsertionPoint(location);
-        if (targetObj) insertAtTarget(makeCtn(className, BADGE_STYLE, html), targetObj);
+        if (targetObj) insertAtTarget(makeCtn(className, badgeStyle(), html), targetObj);
     };
-    // Every section other than Leisure Time resolves synchronously (no async fetch to wait on) —
-    // including HLTB itself, which is parsed directly off the IGN page alongside everything else.
-    // Each one independently resolves to "inline" (folded into the main badge) or a standalone
-    // Location. When 2+ of them share the exact same non-inline Location, they're combined into ONE
-    // element (ordered per their relative order in NS.getSectionOrder() — the same list that already
-    // orders everything else) rather than being inserted independently, since several independent
-    // inserts at the same spot would otherwise have an undefined/fighting relative order.
-    //
-    // Leisure Time is the one exception: it needs its own async fetch that resolves after this whole
-    // synchronous pass is done. Rather than holding back a whole group's render just because Leisure
-    // might join it, every group renders immediately with whatever's available now; if Leisure's
-    // Location matches a group that was just rendered, `pendingCombine` remembers that group's
-    // contents so placeLeisureAndFinalize can rebuild that same element in place — in the right
-    // Section Order position — once Leisure actually resolves, instead of everyone waiting on it.
     const SIMPLE_SECTION_KEYS = ["scores", "reviewGrading", "review", "steamReviews", "award", "esrb", "developer", "publisher", "genres", "platforms", "features", "description", "hltb"];
     const groupClassName = loc => "ign_group_standalone_" + loc.replace(/[^a-zA-Z0-9]/g, "");
     function clearAllGroupStandalones() {
@@ -197,7 +178,7 @@
         if (!html) return;
         const targetObj = NS.getTargetInsertionPoint(loc);
         if (!targetObj) return;
-        const ctn = makeCtn(groupClassName(loc), BADGE_STYLE, html);
+        const ctn = makeCtn(groupClassName(loc), badgeStyle(), html);
         ctn.setAttribute("data-ign-group-standalone", "1");
         insertAtTarget(ctn, targetObj);
     }
@@ -212,7 +193,7 @@
         const groups = {};
         const inlineHtmlByKey = {};
         order.filter(key => SIMPLE_SECTION_KEYS.includes(key)).forEach(key => {
-            const html = htmlByKey[key];
+            const html = withSectionSize(key, htmlByKey[key]);
             if (!html) return;
             const loc = NS.getSectionLocation(key);
             if (loc === "inline") { inlineHtmlByKey[key] = html; return; }
@@ -223,26 +204,17 @@
         Object.keys(groups).forEach(loc => renderGroupAt(loc, orderedHtml(order, groups[loc])));
         return inlineHtmlByKey;
     }
-    // Called once Leisure Time data (if any) has resolved. If its Location matched a group that
-    // already rendered synchronously, rebuilds that same element in place with Leisure inserted at
-    // its correct Section Order position; otherwise places Leisure on its own.
     NS.placeLeisureAndFinalize = function placeLeisureAndFinalize(leisureHtml, leisureLoc) {
         if (pendingCombine && pendingCombine.loc === leisureLoc) {
             const items = pendingCombine.items.concat(leisureHtml ? [{ key: "leisure", html: leisureHtml }] : []);
             pendingCombine = null;
             renderGroupAt(leisureLoc, orderedHtml(NS.getSectionOrder(), items));
         } else {
-            // No matching pending group (e.g. settings changed mid-fetch) — place Leisure at its own
-            // location; whatever else was pending already rendered itself, so nothing else to flush.
             pendingCombine = null;
             renderGroupAt(leisureLoc, leisureHtml);
         }
     };
-    // Leisure is disabled or was never fetched (no HLTB URL resolved) — the group it would have
-    // joined already rendered itself without it, so there's nothing left to do but forget it was
-    // ever pending.
     NS.finalizeHltbStandalone = function finalizeHltbStandalone() { pendingCombine = null; };
-    // Leisure just rendered inline — same as above, nothing to flush since nothing was held back.
     NS.clearLeisureStandalones = function clearLeisureStandalones() { pendingCombine = null; };
     function buildSectionHtml(map) { return NS.getSectionOrder().map(key => map[key] || "").join(""); }
     NS.renderCompleteBadge = function renderCompleteBadge(ignScore, userScore, hltbData, hltbUrl, developerName, esrbImgSrc, esrbAlt, esrbDescriptors, awardData, ignUrl, fetchedGameTitle = "", extra = {}) {
@@ -277,7 +249,7 @@
             leisure: (leisureLoc === "inline" && NS.getConfig("showLeisure")) ? '<div class="ign_leisure_placeholder"></div>' : ""
         });
         const hasRealContent = !!mainHtml.replace(/<div class="ign_leisure_placeholder"><\/div>/g, "").trim();
-        if (hasRealContent) insertBadge(makeCtn("ign_rating_row", BADGE_STYLE, mainHtml));
+        if (hasRealContent) insertBadge(makeCtn("ign_rating_row", badgeStyle(), mainHtml));
         if (!hasRealContent && NS.getSectionLocation("hltb") === "inline") return null;
         return resolvedHltbUrl;
     };
@@ -309,7 +281,7 @@
             ...inlineHtmlByKey,
             leisure: (p && leisureLoc === "inline" && NS.getConfig("showLeisure")) ? '<div class="ign_leisure_placeholder"></div>' : ""
         });
-        insertBadge(makeCtn("ign_rating_row", BADGE_STYLE, mainHtml));
+        insertBadge(makeCtn("ign_rating_row", badgeStyle(), mainHtml));
         return p ? resolvedHltbUrl : "";
     };
     NS.fillLeisurePlaceholder = function fillLeisurePlaceholder(html) {
@@ -319,13 +291,6 @@
     NS.renderEmpty = (status, targetUrl, gameTitle) => NS.renderCompleteBadge(status, status, [], "", "", "", "", "", null, targetUrl, gameTitle);
     NS.renderSettingsGearStandalone = function renderSettingsGearStandalone() {
         if (document.querySelector(".ign_settings_gear_standalone")) return;
-        // This standalone gear (the immediate "⚙ Settings" access point shown before/without any
-        // actual rating data) normally anchors to "sidebarBottom". On Epic's single-column mobile
-        // layout that sidebar panel sits near the very TOP of the page's DOM flow, so "bottom of the
-        // sidebar" visually lands right at the top of the page - hence the standalone gear (only
-        // this gear, not the main .ign_rating_row content, which is untouched and keeps its own
-        // normal position/preference) redirects to just after System Requirements on mobile instead.
-        // Desktop's actual sidebar keeps the original "sidebarBottom" placement unchanged.
         const targetObj = NS.getTargetInsertionPoint((NS.IS_EPIC && NS.IS_MOBILE) ? "belowLeftSidebar" : "sidebarBottom");
         if (!targetObj) return;
         const html = `<button type="button" class="ign_open_settings_gear" title="IGN Metadata Injector settings" style="display:flex;align-items:center;gap:5px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);border-radius:6px;color:#a1b0bd;cursor:pointer;font-size:11px;font-weight:bold;text-transform:uppercase;letter-spacing:0.3px;padding:5px 10px;">⚙ Settings</button>`;

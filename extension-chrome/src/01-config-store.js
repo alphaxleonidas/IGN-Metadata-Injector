@@ -6,22 +6,19 @@
         showAward: "Show IGN Award / Leaderboard", showEsrb: "Show ESRB Rating & Descriptors", showDeveloper: "Show Developer",
         showPublisher: "Show Publisher", showGenres: "Show Genres", showPlatforms: "Show Platforms", showFeatures: "Show Features",
         showDescription: "Show Game Description", showHltb: "Show HowLongToBeat", showLeisure: "Show HLTB Leisure Times",
-        showHltbSearchFallback: "Search HowLongToBeat Link When No Data Found"
+        showHltbSearchFallback: "Search HowLongToBeat Link When No Data Found",
+        highlightSexualContent: "Highlight 'Strong Sexual Content' in ESRB Description"
     };
     const CONFIG_DEFAULTS = {
         showIgnScore: true, showUserRating: true, showReviewGrading: true, showReview: true, showSteamReviews: true, showAward: true,
         showEsrb: true, showDeveloper: false, showPublisher: false, showGenres: true, showPlatforms: true, showFeatures: false,
-        showDescription: true, showHltb: true, showLeisure: true, showHltbSearchFallback: true
+        showDescription: true, showHltb: true, showLeisure: true, showHltbSearchFallback: true,
+        highlightSexualContent: false
     };
     NS.CONFIG_KEYS = CONFIG_KEYS;
     NS.CONFIG_DEFAULTS = CONFIG_DEFAULTS;
     NS.PLATFORMS = ["Steam", "Epic"];
     function currentPlatform() { return NS.IS_STEAM ? "Steam" : NS.IS_EPIC ? "Epic" : ""; }
-    // "Show ..." toggles are stored per-platform (same pattern as badgePosition below) so Steam and
-    // Epic can have entirely different visible sections when NOT using shared settings. Reading
-    // always resolves through the current page's own platform; "shared" is enforced at write time
-    // (see NS.getSettingsShared() below) by writing the same value to both platforms' keys, so
-    // reading either one back gives the same answer regardless of which is currently open.
     NS.getConfigFor = (key, platform) => NS.storage.getSync(key + platform, CONFIG_DEFAULTS[key]);
     NS.setConfigFor = (key, platform, value) => NS.storage.set(key + platform, value);
     NS.getConfig = key => NS.getConfigFor(key, currentPlatform());
@@ -30,11 +27,6 @@
         esrb: "ESRB Rating", developer: "Developer", publisher: "Publisher", genres: "Genres", platforms: "Platforms", features: "Features", description: "Game Description",
         hltb: "HowLongToBeat", leisure: "HLTB Leisure Time"
     };
-    // Which "Show ..." config toggle(s) a given section corresponds to — almost always one, except
-    // "scores" which folds two independently-toggleable rows (IGN Score, User Rating) into a single
-    // order-list row. Drives the merged Visible/Separate/Section-Order list in the settings UI: a
-    // row's "Visible" checkbox reads as checked if any of its keys are on, and toggling it writes
-    // that same state to all of them.
     const SECTION_CONFIG_KEYS = {
         scores: ["showIgnScore", "showUserRating"], reviewGrading: ["showReviewGrading"], review: ["showReview"],
         steamReviews: ["showSteamReviews"], award: ["showAward"], esrb: ["showEsrb"], developer: ["showDeveloper"],
@@ -54,9 +46,6 @@
     NS.setSectionOrderFor = (platform, order) => NS.storage.set("sectionOrder" + platform, order);
     NS.getSectionOrder = () => NS.getSectionOrderFor(currentPlatform());
     NS.setSectionOrder = order => NS.setSectionOrderFor(currentPlatform(), order);
-    // Position/location settings are per-platform (Steam vs Epic); getBadgePosition/getSectionLocation
-    // resolve to the current page's platform, the ...For() variants take an explicit platform name so
-    // the settings UI can edit both regardless of which site is currently open.
     NS.BADGE_POSITION_OPTIONS = [
         { value: "default", label: "Default" }, { value: "aboveTitle", label: "Above Game Title" },
         { value: "belowGameMedia", label: "Below Game Media" },
@@ -70,39 +59,17 @@
     NS.setBadgePositionFor = (platform, value) => NS.storage.set("badgePosition" + platform, value);
     NS.getBadgePosition = () => NS.getBadgePositionFor(currentPlatform());
     NS.setBadgePosition = value => NS.setBadgePositionFor(currentPlatform(), value);
-    // Per-site enable/disable — checked once at the top of NS.init().
     NS.getSiteEnabled = platform => NS.storage.getSync("enabled" + platform, true);
     NS.setSiteEnabled = (platform, value) => NS.storage.set("enabled" + platform, value);
     NS.isEnabledForCurrentSite = () => NS.getSiteEnabled(currentPlatform());
-    // Whether Steam and Epic use one shared configuration or each get their own: governs Visible
-    // Sections, Section Order, Separate Entry/Location, Overlay Position, and Combine All. When on,
-    // Save writes the same value to both platforms' storage keys; when off, each platform keeps its
-    // own independent copy (edited via the settings panel's Steam/Epic pager). Per-title IGN/HLTB
-    // overrides are NOT part of this — they're global by nature, not platform-specific, and are
-    // unaffected either way. (Storage key kept as "placementShared" from before this setting's scope
-    // broadened, to avoid resetting anyone's already-saved preference.)
     NS.getSettingsShared = () => NS.storage.getSync("placementShared", false);
     NS.setSettingsShared = value => NS.storage.set("placementShared", value);
     NS.getEnabledPlatforms = () => NS.PLATFORMS.filter(p => NS.getSiteEnabled(p));
     NS.getVisiblePlatforms = () => { const enabled = NS.getEnabledPlatforms(); return NS.getSettingsShared() ? enabled.slice(0, 1) : enabled; };
-    // Independent placement for HLTB / Leisure: 'inline' (default, inside the main badge) or any of
-    // the positions above, rendered as their own element.
     NS.LOCATION_OPTIONS = [{ value: "inline", label: "Inline (Default)" }, ...NS.BADGE_POSITION_OPTIONS];
-    // HLTB/Review Summary/Leisure/Description default to "Below Game Media" (i.e. "Separate Entry"
-    // checked) rather than inline like everything else. Because they share one Location they render
-    // combined as one element, in their relative DEFAULT_SECTION_ORDER order above.
     const DEFAULT_SECTION_LOCATIONS = { hltb: "belowGameMedia", review: "belowGameMedia", leisure: "belowGameMedia", description: "belowGameMedia" };
     NS.getSectionLocationFor = (key, platform) => NS.storage.getSync(key + "Location" + platform, DEFAULT_SECTION_LOCATIONS[key] || "inline");
     NS.setSectionLocationFor = (key, platform, value) => NS.storage.set(key + "Location" + platform, value);
-    // "Combine all entries in one place": a per-platform override that, when on, forces EVERY
-    // section (regardless of its own individually-configured Location) to the same spot as the
-    // main badge's own Overlay Position instead - the existing "combine sections that share a
-    // Location" rendering behavior then naturally merges all of them together since they now all
-    // resolve to the same spot. Turning it back off simply stops overriding, restoring whatever
-    // each section's own Location was already set to (nothing is overwritten in storage). This
-    // deliberately reuses Overlay Position rather than having its own separate location picker -
-    // that used to exist, but sitting right next to Overlay Position with near-identical choices
-    // made it look like an accidental duplicate control rather than a distinct setting.
     NS.getCombineAllFor = platform => NS.storage.getSync("combineAll" + platform, false);
     NS.setCombineAllFor = (platform, value) => NS.storage.set("combineAll" + platform, value);
     NS.getCombineAll = () => NS.getCombineAllFor(currentPlatform());
@@ -111,11 +78,36 @@
         return NS.getCombineAllFor(platform) ? NS.getBadgePositionFor(platform) : NS.getSectionLocationFor(key, platform);
     };
     NS.setSectionLocation = (key, value) => NS.setSectionLocationFor(key, currentPlatform(), value);
-    // Relative order between two or more sections that end up sharing the exact same non-inline
-    // Location (e.g. HLTB + Leisure Time, or any other pair/group) is no longer tracked by its own
-    // separate storage — it's simply their relative order in NS.getSectionOrder(), the same list
-    // that already controls everything else. See placeSimpleSections()/placeLeisureAndFinalize() in
-    // 05-badge-render.js.
+    NS.SECTION_SIZE_LIMITS = { min: 25, max: 300, sliderMin: 50, sliderMax: 200, step: 5, fallback: 100 };
+    NS.clampSectionSize = value => {
+        const n = parseFloat(value);
+        if (!isFinite(n)) return NS.SECTION_SIZE_LIMITS.fallback;
+        return Math.min(NS.SECTION_SIZE_LIMITS.max, Math.max(NS.SECTION_SIZE_LIMITS.min, Math.round(n)));
+    };
+    NS.getSectionSizeFor = (key, platform) => {
+        const n = parseFloat(NS.storage.getSync(key + "Size" + platform, NS.SECTION_SIZE_LIMITS.fallback));
+        return NS.clampSectionSize(n > 0 && n <= 5 ? n * 100 : n);
+    };
+    NS.setSectionSizeFor = (key, platform, value) => NS.storage.set(key + "Size" + platform, NS.clampSectionSize(value));
+    NS.getSectionSize = key => NS.getSectionSizeFor(key, currentPlatform());
+    NS.FONT_OPTIONS = [
+        { value: "default", label: "Default", stack: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" },
+        { value: "page", label: "Match Page Font", stack: "inherit" },
+        { value: "arial", label: "Arial", stack: "Arial, Helvetica, sans-serif" },
+        { value: "verdana", label: "Verdana", stack: "Verdana, Geneva, sans-serif" },
+        { value: "tahoma", label: "Tahoma", stack: "Tahoma, Geneva, sans-serif" },
+        { value: "trebuchet", label: "Trebuchet MS", stack: "'Trebuchet MS', Helvetica, sans-serif" },
+        { value: "segoe", label: "Segoe UI", stack: "'Segoe UI', Tahoma, sans-serif" },
+        { value: "georgia", label: "Georgia", stack: "Georgia, 'Times New Roman', serif" },
+        { value: "times", label: "Times New Roman", stack: "'Times New Roman', Times, serif" },
+        { value: "mono", label: "Courier New", stack: "'Courier New', Courier, monospace" }
+    ];
+    NS.getFontFor = platform => {
+        const stored = NS.storage.getSync("fontFamily" + platform, "default");
+        return NS.FONT_OPTIONS.some(opt => opt.value === stored) ? stored : "default";
+    };
+    NS.setFontFor = (platform, value) => NS.storage.set("fontFamily" + platform, value);
+    NS.getFontStack = () => NS.FONT_OPTIONS.find(opt => opt.value === NS.getFontFor(currentPlatform())).stack;
     NS.getUserOverrides = () => NS.storage.getSync("userTitleOverrides", {});
     NS.setUserOverrides = overridesObj => NS.storage.set("userTitleOverrides", overridesObj);
     NS.setUserOverride = function setUserOverride(title, ignUrl, hltbUrl) {
