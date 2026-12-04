@@ -36,6 +36,31 @@
             .ign_pager_arrow svg { display: block; }
             .ign_pager_arrow:hover { background: rgba(255,255,255,0.12); color: #ffffff; }
             .ign_pager_label { font-size: 12px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.4px; color: #ffffff; min-width: 90px; text-align: center; }
+            .ign_size_caption { display: none; }
+            @media (max-width: 600px) {
+                #ign_settings_panel { box-sizing: border-box; width: 94vw; max-width: 94vw; min-width: 0; padding: 16px 12px 14px 14px; max-height: 90vh; }
+                #ign_settings_body { padding-right: 2px; }
+                .ign_settings_section { padding: 12px; }
+                .ign_order_item { flex-wrap: wrap; row-gap: 8px; padding: 8px; }
+                .ign_order_item > span:not(.ign_order_handle):not(.ign_size_control) { min-width: 0; }
+                .ign_size_control { order: 5; flex: 1 1 100%; width: 100%; }
+                .ign_size_caption { display: inline; flex-shrink: 0; width: 30px; font-size: 10px; font-weight: bold; color: #a1b0bd; text-transform: uppercase; }
+                .ign_order_list_header { gap: 6px; }
+                .ign_order_list_header h3 { font-size: 10px; }
+                .ign_size_col_label { display: none; }
+                .ign_settings_toggle_row .ign_font_select { width: 140px; max-width: 140px; flex-basis: 140px; margin-left: 8px; }
+            }
+            #ign_settings_panel { position: relative; }
+            #ign_scroll_track { display: none; position: absolute; right: 4px; width: 20px; z-index: 2; touch-action: none; }
+            #ign_scroll_track::before { content: ""; position: absolute; top: 0; bottom: 0; left: 8px; width: 4px; border-radius: 2px; background: rgba(255,255,255,0.1); }
+            #ign_scroll_thumb { position: absolute; top: 0; left: 0; width: 100%; min-height: 44px; touch-action: none; cursor: grab; }
+            #ign_scroll_thumb::before { content: ""; position: absolute; top: 0; bottom: 0; left: 5px; right: 5px; border-radius: 5px; background: rgba(102,192,244,0.8); }
+            #ign_scroll_thumb.ign_dragging::before { background: #66c0f4; }
+            @media (pointer: coarse) {
+                #ign_settings_body { padding-right: 22px; scrollbar-width: none; }
+                #ign_settings_body::-webkit-scrollbar { display: none; }
+                #ign_scroll_track.ign_scrollable { display: block; }
+            }
         </style>`;
     let pagerPlatform = null;
     let platformDrafts = {};
@@ -59,6 +84,59 @@
                 item.parentNode.insertBefore(draggedItem, isAfter ? item.nextSibling : item);
             });
         });
+    }
+    function wireTouchScrollbar(overlay) {
+        const body = overlay.querySelector("#ign_settings_body");
+        const track = overlay.querySelector("#ign_scroll_track");
+        const thumb = overlay.querySelector("#ign_scroll_thumb");
+        if (!body || !track || !thumb) return;
+        const metrics = () => {
+            const maxScroll = body.scrollHeight - body.clientHeight;
+            const thumbHeight = Math.min(body.clientHeight, Math.max(44, Math.round(body.clientHeight * body.clientHeight / body.scrollHeight)));
+            return { maxScroll, thumbHeight, maxTop: body.clientHeight - thumbHeight };
+        };
+        let frame = 0, lastLayout = "";
+        const update = () => {
+            frame = 0;
+            const m = metrics();
+            const layout = `${m.maxScroll > 1}|${body.offsetTop}|${body.clientHeight}|${m.thumbHeight}`;
+            if (layout !== lastLayout) {
+                lastLayout = layout;
+                track.classList.toggle("ign_scrollable", m.maxScroll > 1);
+                track.style.top = body.offsetTop + "px";
+                track.style.height = body.clientHeight + "px";
+                thumb.style.height = m.thumbHeight + "px";
+            }
+            thumb.style.transform = `translateY(${m.maxScroll > 0 ? Math.round(body.scrollTop / m.maxScroll * m.maxTop) : 0}px)`;
+        };
+        const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+        let dragging = false, startY = 0, startScroll = 0;
+        thumb.addEventListener("pointerdown", e => {
+            dragging = true;
+            startY = e.clientY;
+            startScroll = body.scrollTop;
+            thumb.setPointerCapture(e.pointerId);
+            thumb.classList.add("ign_dragging");
+            e.preventDefault();
+            e.stopPropagation();
+        });
+        thumb.addEventListener("pointermove", e => {
+            if (!dragging) return;
+            const m = metrics();
+            if (m.maxTop > 0) body.scrollTop = startScroll + (e.clientY - startY) * (m.maxScroll / m.maxTop);
+        });
+        const endDrag = () => { dragging = false; thumb.classList.remove("ign_dragging"); };
+        thumb.addEventListener("pointerup", endDrag);
+        thumb.addEventListener("pointercancel", endDrag);
+        track.addEventListener("pointerdown", e => {
+            if (e.target === thumb) return;
+            const m = metrics();
+            if (m.maxTop > 0) body.scrollTop = Math.min(1, Math.max(0, (e.clientY - track.getBoundingClientRect().top - m.thumbHeight / 2) / m.maxTop)) * m.maxScroll;
+            e.preventDefault();
+        });
+        body.addEventListener("scroll", schedule, { passive: true });
+        if (typeof ResizeObserver === "function") new ResizeObserver(schedule).observe(body);
+        schedule();
     }
     function wireSizeControls(overlay) {
         overlay.querySelectorAll(".ign_size_control").forEach(control => {
@@ -91,7 +169,7 @@
         const sizeControl = key => {
             const value = NS.getSectionSizeFor(key, platform);
             const limits = NS.SECTION_SIZE_LIMITS;
-            return `<span class="ign_size_control" title="Size of this section (${limits.min}-${limits.max}%)"><input type="range" class="ign_size_range" min="${limits.sliderMin}" max="${limits.sliderMax}" step="${limits.step}" value="${value}"><input type="number" class="ign_size_input" id="ign_${key}_size_${platform}" data-key="${key}" min="${limits.min}" max="${limits.max}" step="1" value="${value}"><span class="ign_size_unit">%</span></span>`;
+            return `<span class="ign_size_control" title="Size of this section (${limits.min}-${limits.max}%)"><span class="ign_size_caption">Size</span><input type="range" class="ign_size_range" min="${limits.sliderMin}" max="${limits.sliderMax}" step="${limits.step}" value="${value}"><input type="number" class="ign_size_input" id="ign_${key}_size_${platform}" data-key="${key}" min="${limits.min}" max="${limits.max}" step="1" value="${value}"><span class="ign_size_unit">%</span></span>`;
         };
         const orderRows = NS.getSectionOrderFor(platform).map(key =>
             `<li class="ign_order_item" draggable="true" data-key="${key}">` +
@@ -185,6 +263,7 @@
                             </div>
                         </div>
                     </div>
+                    <div id="ign_scroll_track"><div id="ign_scroll_thumb"></div></div>
                     <div class="ign_settings_actions"><button id="ign_settings_cancel">Cancel</button><button id="ign_settings_save">Save</button></div>
                 </div>
             </div>`;
@@ -260,6 +339,7 @@
         const newPlatform = overlay.dataset.ignPlatform;
         wireDragReorder(list);
         wireSizeControls(overlay);
+        wireTouchScrollbar(overlay);
         const combineAllCheckbox = overlay.querySelector("#ign_combine_all");
         const keyLocationsWrap = overlay.querySelector("#ign_key_locations_wrap");
         const separateEntryLocationsHeading = overlay.querySelector("#ign_separate_entry_locations_heading");
