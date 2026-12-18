@@ -19,7 +19,9 @@
     };
     NS.TITLE_ALIASES = TITLE_ALIASES;
     NS.IGN_URL_OVERRIDES = {
-        "gothic 1 remake": "https://www.ign.com/games/gothic-remake"
+        "gothic 1 remake": "https://www.ign.com/games/gothic-remake",
+        "guild wars 2": "https://www.ign.com/games/guild-wars-2",
+        "guild wars 2®": "https://www.ign.com/games/guild-wars-2"
     };
     NS.getTitleAliases = function getTitleAliases(title) {
         return TITLE_ALIASES[title.toLowerCase().trim()] || [];
