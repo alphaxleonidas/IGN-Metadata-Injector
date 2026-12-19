@@ -47,6 +47,8 @@ Injects IGN data into Steam and Epic's game page. Works on PC and Mobile (Firefo
  - Supports auto-updates
  - Also works on mobile
  - Also works on Steam desktop app
+ 
+ **Note:** You might need to toggle enable `Developer mode` in the `chrome://extensions` for the script manager to work on Steam desktop app.
 
 # Local Installation:
 
